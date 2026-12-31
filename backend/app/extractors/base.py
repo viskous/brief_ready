@@ -26,10 +26,15 @@ def _strip_code_fences(text: str) -> str:
 
 def _extract_json_payload(text: str) -> object | None:
     cleaned = _strip_code_fences(text)
-    try:
-        return json.loads(cleaned)
-    except json.JSONDecodeError:
-        pass
+    candidates = [cleaned]
+    if cleaned.startswith("{") and not cleaned.endswith("}"):
+        candidates.append(f"{cleaned}}}")
+
+    for candidate in candidates:
+        try:
+            return json.loads(candidate)
+        except json.JSONDecodeError:
+            pass
 
     obj_match = re.search(r"(\{.*\}|\[.*\])", cleaned, flags=re.DOTALL)
     if not obj_match:

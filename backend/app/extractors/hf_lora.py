@@ -4,6 +4,13 @@ from app.core.checklist import get_checklist
 from app.extractors.base import BaseExtractor, parse_extractor_json
 from app.schemas import ExtractedPoint
 
+SYSTEM_PROMPT = (
+    "You are BriefReady's requirement extractor. "
+    "Extract only what is explicitly stated in the client message. "
+    "Every quote must be an exact substring from the message. "
+    "Do not invent missing details."
+)
+
 
 class HFLoraExtractor(BaseExtractor):
     """Extractor backed by a HuggingFace causal LM and optional PEFT LoRA adapter."""
@@ -27,15 +34,18 @@ class HFLoraExtractor(BaseExtractor):
         checklist = get_checklist(project_type)
         categories = "\n".join(f"- {item.id}: {item.description}" for item in checklist)
         return (
-            "Extract only what is explicitly stated in the client message.\n"
-            "Return valid JSON with shape "
-            '{"points": [{"category": str, "status": "confirmed"|"unclear", '
-            '"summary": str, "quote": str, "is_exclusion": bool}]}.\n'
-            "Use exact substrings from the message for each quote. "
-            "Do not invent missing details.\n\n"
+            'Return valid JSON with shape {"points": [{"category": str, '
+            '"status": "confirmed"|"unclear", "summary": str, '
+            '"quote": str, "is_exclusion": bool}]}.\n\n'
             f"Valid categories:\n{categories}\n\n"
-            f"Client message:\n{message}\n\nJSON:\n"
+            f"Client message:\n{message}"
         )
+
+    def build_messages(self, message: str, project_type: str = "website") -> list[dict[str, str]]:
+        return [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": self.build_prompt(message, project_type)},
+        ]
 
     def _load_model(self) -> None:
         if self._model is not None and self._tokenizer is not None:
@@ -69,14 +79,25 @@ class HFLoraExtractor(BaseExtractor):
         self._tokenizer = tokenizer
         self._model = model
 
-    def _generate_raw(self, prompt: str) -> str:
+    def _generate_raw(self, message: str, project_type: str) -> str:
+        prompt = self.build_prompt(message, project_type)
         if self._generate_fn is not None:
             return self._generate_fn(prompt)
 
         self._load_model()
         import torch
 
-        inputs = self._tokenizer(prompt, return_tensors="pt")
+        messages = self.build_messages(message, project_type)
+        if hasattr(self._tokenizer, "apply_chat_template") and self._tokenizer.chat_template:
+            prompt_text = self._tokenizer.apply_chat_template(
+                messages,
+                tokenize=False,
+                add_generation_prompt=True,
+            )
+        else:
+            prompt_text = f"{SYSTEM_PROMPT}\n\n{prompt}\n\n"
+
+        inputs = self._tokenizer(prompt_text, return_tensors="pt")
         inputs = {k: v.to(self._model.device) for k, v in inputs.items()}
         with torch.no_grad():
             output_ids = self._model.generate(
@@ -89,6 +110,5 @@ class HFLoraExtractor(BaseExtractor):
         return self._tokenizer.decode(generated_ids, skip_special_tokens=True)
 
     def extract(self, message: str, project_type: str = "website") -> list[ExtractedPoint]:
-        prompt = self.build_prompt(message, project_type)
-        raw_output = self._generate_raw(prompt)
+        raw_output = self._generate_raw(message, project_type)
         return parse_extractor_json(raw_output)

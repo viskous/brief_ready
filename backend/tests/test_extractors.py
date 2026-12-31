@@ -70,3 +70,13 @@ def test_get_extractor_factory():
     assert isinstance(hf, HFLoraExtractor)
     with pytest.raises(ValueError, match="Unsupported extractor_backend"):
         get_extractor(Settings(extractor_backend="unknown"))
+
+
+def test_parse_extractor_json_repairs_missing_trailing_brace():
+    raw = (
+        '{"points": [{"category": "style", "status": "unclear", '
+        '"summary": "Modern", "quote": "modern"}]'
+    )
+    points = parse_extractor_json(raw)
+    assert len(points) == 1
+    assert points[0].quote == "modern"

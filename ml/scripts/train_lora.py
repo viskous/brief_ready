@@ -11,10 +11,10 @@ class TrainConfig:
     base_model: str = "Qwen/Qwen2.5-1.5B-Instruct"
     train_file: Path = Path("data/train.jsonl")
     output_dir: Path = Path("checkpoints/briefready-lora")
-    epochs: int = 5
+    epochs: int = 15
     learning_rate: float = 2e-4
     batch_size: int = 2
-    grad_accum: int = 4
+    grad_accum: int = 1
     lora_r: int = 16
     lora_alpha: int = 32
     lora_dropout: float = 0.05
@@ -121,7 +121,7 @@ def main() -> int:
     parser.add_argument("--base-model", type=str, default="Qwen/Qwen2.5-1.5B-Instruct")
     parser.add_argument("--train-file", type=Path, default=Path("data/train.jsonl"))
     parser.add_argument("--output-dir", type=Path, default=Path("checkpoints/briefready-lora"))
-    parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument("--epochs", type=int, default=15)
     parser.add_argument("--learning-rate", type=float, default=2e-4)
     parser.add_argument("--no-4bit", action="store_true")
     args = parser.parse_args()
