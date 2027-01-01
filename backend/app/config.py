@@ -8,10 +8,19 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     api_prefix: str = "/api/v1"
 
-    # Extractor configuration ("rule_fallback" for offline/dev, "hf_lora" for fine-tuned model)
+    # Extractor configuration ("rule_fallback", "hf_lora", or "remote_hf")
     extractor_backend: str = "rule_fallback"
     hf_base_model: str = "Qwen/Qwen2.5-1.5B-Instruct"
     hf_lora_adapter_path: str = ""
+    hf_torch_dtype: str = "auto"
+    hf_max_new_tokens: int = 384
+    remote_hf_url: str = ""
+    remote_hf_token: str = ""
+    remote_hf_timeout_seconds: float = 30.0
+    remote_hf_fallback_to_rule: bool = True
+    cloud_llm_url: str = "https://api.groq.com/openai/v1/chat/completions"
+    cloud_llm_api_key: str = ""
+    cloud_llm_model: str = "openai/gpt-oss-20b"
 
     # SQLite stores ONLY approved structured briefs (never raw client messages)
     database_path: str = "briefready.db"

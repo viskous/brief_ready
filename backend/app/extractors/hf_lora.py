@@ -12,6 +12,29 @@ SYSTEM_PROMPT = (
 )
 
 
+def build_extraction_prompt(message: str, project_type: str = "website") -> str:
+    """Build the checklist-constrained extraction prompt shared across HF extractors."""
+    checklist = get_checklist(project_type)
+    categories = "\n".join(f"- {item.id}: {item.description}" for item in checklist)
+    return (
+        'Return valid JSON with shape {"points": [{"category": str, '
+        '"status": "confirmed"|"unclear", "summary": str, '
+        '"quote": str, "is_exclusion": bool}]}.\n\n'
+        f"Valid categories:\n{categories}\n\n"
+        f"Client message:\n{message}"
+    )
+
+
+def build_extraction_messages(
+    message: str, project_type: str = "website"
+) -> list[dict[str, str]]:
+    """Build chat messages for Qwen LoRA extraction."""
+    return [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": build_extraction_prompt(message, project_type)},
+    ]
+
+
 class HFLoraExtractor(BaseExtractor):
     """Extractor backed by a HuggingFace causal LM and optional PEFT LoRA adapter."""
 
@@ -21,31 +44,41 @@ class HFLoraExtractor(BaseExtractor):
         self,
         base_model: str,
         adapter_path: str = "",
+        torch_dtype: str = "auto",
+        max_new_tokens: int = 384,
         generate_fn: Callable[[str], str] | None = None,
     ) -> None:
         self.base_model = base_model
         self.adapter_path = adapter_path.strip()
+        self.torch_dtype = torch_dtype.strip().lower()
+        self.max_new_tokens = max(64, max_new_tokens)
         self.processing_location = f"local_hf_model:{base_model}"
         self._generate_fn = generate_fn
         self._tokenizer = None
         self._model = None
 
+    @staticmethod
+    def resolve_torch_dtype(torch_module: object, dtype_name: str) -> object:
+        """Resolve configured dtype string ('auto', 'bfloat16', 'float16', 'float32')."""
+        normalized = dtype_name.strip().lower()
+        mapping = {
+            "bfloat16": getattr(torch_module, "bfloat16"),
+            "bf16": getattr(torch_module, "bfloat16"),
+            "float16": getattr(torch_module, "float16"),
+            "fp16": getattr(torch_module, "float16"),
+            "float32": getattr(torch_module, "float32"),
+            "fp32": getattr(torch_module, "float32"),
+        }
+        if normalized in mapping:
+            return mapping[normalized]
+        cuda_mod = getattr(torch_module, "cuda")
+        return mapping["float16"] if cuda_mod.is_available() else mapping["float32"]
+
     def build_prompt(self, message: str, project_type: str = "website") -> str:
-        checklist = get_checklist(project_type)
-        categories = "\n".join(f"- {item.id}: {item.description}" for item in checklist)
-        return (
-            'Return valid JSON with shape {"points": [{"category": str, '
-            '"status": "confirmed"|"unclear", "summary": str, '
-            '"quote": str, "is_exclusion": bool}]}.\n\n'
-            f"Valid categories:\n{categories}\n\n"
-            f"Client message:\n{message}"
-        )
+        return build_extraction_prompt(message, project_type)
 
     def build_messages(self, message: str, project_type: str = "website") -> list[dict[str, str]]:
-        return [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": self.build_prompt(message, project_type)},
-        ]
+        return build_extraction_messages(message, project_type)
 
     def _load_model(self) -> None:
         if self._model is not None and self._tokenizer is not None:
@@ -59,7 +92,7 @@ class HFLoraExtractor(BaseExtractor):
             ) from exc
 
         tokenizer = AutoTokenizer.from_pretrained(self.base_model)
-        dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+        dtype = self.resolve_torch_dtype(torch, self.torch_dtype)
         model = AutoModelForCausalLM.from_pretrained(
             self.base_model,
             torch_dtype=dtype,
@@ -102,7 +135,7 @@ class HFLoraExtractor(BaseExtractor):
         with torch.no_grad():
             output_ids = self._model.generate(
                 **inputs,
-                max_new_tokens=512,
+                max_new_tokens=self.max_new_tokens,
                 do_sample=False,
             )
         prompt_len = inputs["input_ids"].shape[1]

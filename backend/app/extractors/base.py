@@ -81,6 +81,23 @@ def get_extractor(settings: Settings | None = None) -> BaseExtractor:
         return HFLoraExtractor(
             base_model=cfg.hf_base_model,
             adapter_path=cfg.hf_lora_adapter_path,
+            torch_dtype=cfg.hf_torch_dtype,
+            max_new_tokens=cfg.hf_max_new_tokens,
+        )
+
+    if backend == "remote_hf":
+        from app.extractors.remote_hf import RemoteHFLoraExtractor
+
+        return RemoteHFLoraExtractor(
+            endpoint_url=cfg.remote_hf_url,
+            base_model=cfg.hf_base_model,
+            api_token=cfg.remote_hf_token,
+            timeout_seconds=cfg.remote_hf_timeout_seconds,
+            max_new_tokens=cfg.hf_max_new_tokens,
+            fallback_to_rule=cfg.remote_hf_fallback_to_rule,
+            cloud_llm_url=cfg.cloud_llm_url,
+            cloud_llm_api_key=cfg.cloud_llm_api_key,
+            cloud_llm_model=cfg.cloud_llm_model,
         )
 
     raise ValueError(f"Unsupported extractor_backend '{cfg.extractor_backend}'.")
