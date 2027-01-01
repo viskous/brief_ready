@@ -13,15 +13,15 @@ interface QuoteHighlighterProps {
 
 function getHighlightClasses(target: HighlightTarget): string {
   if (target.isExclusion) {
-    return 'bg-[#ECE9FF] text-[#121318] border-b-2 border-[#6D5DF6]'
+    return 'bg-[#EDE9FE]/65 text-[#070709] border-b-2 border-[#6D28D9]'
   }
   if (target.status === 'confirmed') {
-    return 'bg-[#DCFCE7] text-[#14532D] border-b-2 border-[#16A34A]'
+    return 'bg-[#DCFCE7]/55 text-[#070709] border-b-2 border-[#16A34A]'
   }
   if (target.status === 'unclear') {
-    return 'bg-[#FFEDD5] text-[#7C2D12] border-b-2 border-[#F2542D]'
+    return 'bg-[#FEF3C7]/65 text-[#070709] border-b-2 border-[#D97706]'
   }
-  return 'bg-[#FEE2E2] text-[#7F1D1D] border-b-2 border-[#DC2626]'
+  return 'bg-[#FEE2E2]/65 text-[#070709] border-b-2 border-[#DC2626]'
 }
 
 export function QuoteHighlighter({
@@ -68,33 +68,35 @@ export function QuoteHighlighter({
     : undefined
 
   return (
-    <section className="border border-[#EAEAF0] bg-white p-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Eye className="h-4 w-4 text-[#F2542D]" />
-          <h3 className="font-display text-sm font-semibold text-[#121318]">{label}</h3>
-          <span className="rounded-sm bg-[#F4F4F8] px-2 py-0.5 text-[11px] font-medium text-[#5C5E6B]">
-            {targets.length} verified quote{targets.length === 1 ? '' : 's'}
+    <section className="border border-[#070709] bg-white p-5">
+      <div className="mb-4 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Eye className="h-4 w-4 text-[#070709]" />
+            <h3 className="text-sm font-semibold text-[#070709]">{label}</h3>
+          </div>
+          <span className="font-mono text-xs text-[#52525B]">
+            {targets.length} verified
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#5C5E6B]">
+        <div className="flex flex-wrap items-center gap-4 font-mono text-[11px] text-[#52525B]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 border border-[#16A34A]/50 bg-[#DCFCE7]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
             Confirmed
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 border border-[#F2542D]/50 bg-[#FFEDD5]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
             Unclear
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 border border-[#6D5DF6]/50 bg-[#ECE9FF]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#6D28D9]" />
             Exclusion
           </span>
         </div>
       </div>
 
-      <div className="border border-[#EAEAF0] bg-[#FAFAFC] px-4 py-3.5 text-[15px] leading-relaxed whitespace-pre-wrap break-words text-[#121318]">
+      <div className="border-l-2 border-[#D4D4CC] py-1 pl-4 text-[15px] leading-relaxed whitespace-pre-wrap break-words text-[#070709]">
         {segments.map((seg, i) => {
           if (seg.highlights.length === 0) {
             return <span key={`${seg.start}-${i}`}>{seg.text}</span>
@@ -120,15 +122,15 @@ export function QuoteHighlighter({
       </div>
 
       {activeTarget ? (
-        <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-[#5C5E6B]">
-          <span className="font-semibold text-[#121318]">{activeTarget.label}:</span>
-          <span className="rounded-sm bg-[#F4F4F8] px-2 py-0.5 text-[#121318]">
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#52525B]">
+          <span className="font-semibold text-[#070709]">{activeTarget.label}:</span>
+          <span className="font-mono text-[#070709]">
             &ldquo;{activeTarget.matchedText}&rdquo;
           </span>
         </div>
       ) : (
-        <p className="mt-2.5 text-xs text-[#8C8F9C]">
-          Click any highlighted phrase or requirement card below to cross-check it.
+        <p className="mt-4 text-xs text-[#71717A]">
+          Click any highlighted phrase or requirement card to cross-check it.
         </p>
       )}
     </section>

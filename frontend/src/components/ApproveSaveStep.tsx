@@ -3,13 +3,13 @@ import {
   AlertTriangle,
   ArrowLeft,
   Ban,
-  CheckCircle2,
   Loader2,
   Save,
   ShieldCheck,
 } from 'lucide-react'
 import type { BriefRecord, Finding, ReadinessSummary } from '../types/api'
 import { DEFAULT_CHECKLIST_QUESTIONS } from '../utils/brief'
+import { AsciiMatrixBackdrop } from './AsciiMatrixBackdrop'
 import { StatusBadge } from './StatusBadge'
 
 interface ApproveSaveStepProps {
@@ -63,28 +63,36 @@ export function ApproveSaveStep({
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="mb-1 text-xs font-medium tracking-[0.12em] text-[#F2542D] uppercase">
-          Approve &amp; Save · Step 4 of 4
-        </p>
-        <h2 className="font-display text-2xl font-bold tracking-tight text-[#121318] sm:text-3xl">
-          Lock in the agreed project brief
-        </h2>
-        <p className="mt-1 text-sm text-[#5C5E6B]">
-          Saves a dated, versioned brief to your library. Only structured decisions are saved—raw
-          client messages are never kept.
-        </p>
-      </div>
+      {/* Light TEXTMODE Stage Banner */}
+      <section className="relative overflow-hidden border border-[#070709] bg-[#ECECE8] p-5 sm:p-6">
+        <AsciiMatrixBackdrop variant="light" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#ECECE8]/90 via-[#ECECE8]/55 to-transparent"
+        />
+        <div className="relative z-10">
+          <p className="mb-1.5 font-pixel text-[11px] tracking-widest text-[#52525B] uppercase">
+            04 / AGREE &amp; SAVE
+          </p>
+          <h2 className="font-pixel text-xl tracking-wide text-[#070709] uppercase sm:text-2xl">
+            Lock in the agreed project brief
+          </h2>
+          <p className="mt-1.5 text-sm text-[#52525B]">
+            Saves a dated, versioned brief to your library. Only structured decisions are saved—raw
+            client messages are never kept.
+          </p>
+        </div>
+      </section>
 
       {!readiness.ready_for_approval && (
-        <div className="flex items-start gap-2.5 border border-[#FED7AA] bg-[#FFF7ED] px-4 py-3 text-sm text-[#9A3412]">
-          <AlertTriangle className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#F2542D]" />
+        <div className="flex items-start gap-2.5 border border-[#070709] bg-[#F7F7F4] px-4 py-3 text-sm text-[#070709]">
+          <AlertTriangle className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#D97706]" />
           <div>
             <p className="font-semibold">
               {readiness.open_decisions_count} checklist item
               {readiness.open_decisions_count === 1 ? ' is' : 's are'} still open
             </p>
-            <p className="mt-0.5 text-xs">
+            <p className="mt-0.5 text-xs text-[#52525B]">
               You can still save this brief as a working snapshot; remaining open questions will
               be attached to it.
             </p>
@@ -92,13 +100,12 @@ export function ApproveSaveStep({
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      {/* Unified Split Frame: Brief Form (Left) + Scope Summary (Right) */}
+      <div className="grid border border-[#070709] bg-white lg:grid-cols-12">
         {/* Approval Form */}
-        <section className="border border-[#EAEAF0] bg-white p-5 sm:p-6 lg:col-span-5">
-          <h3 className="font-display text-base font-semibold text-[#121318]">
-            Brief Details
-          </h3>
-          <p className="mt-0.5 text-xs text-[#8C8F9C]">
+        <section className="border-b border-[#070709] bg-[#F7F7F4] p-5 sm:p-6 lg:col-span-5 lg:border-r lg:border-b-0">
+          <h3 className="text-base font-bold text-[#070709]">Brief Details</h3>
+          <p className="mt-0.5 text-xs text-[#52525B]">
             Used to identify this brief in your Saved Briefs library.
           </p>
 
@@ -112,9 +119,9 @@ export function ApproveSaveStep({
             <div>
               <label
                 htmlFor="project-title"
-                className="mb-1 block text-xs font-semibold text-[#121318]"
+                className="mb-1 block font-mono text-[11px] font-medium text-[#070709] uppercase"
               >
-                Project Title <span className="text-[#F2542D]">*</span>
+                Project Title <span className="text-[#DC2626]">*</span>
               </label>
               <input
                 id="project-title"
@@ -124,14 +131,14 @@ export function ApproveSaveStep({
                 value={projectTitle}
                 onChange={(e) => onProjectTitleChange(e.target.value)}
                 placeholder="e.g., Sunrise Bakery Website"
-                className="w-full border border-[#D4D4DF] bg-[#FAFAFC] px-3.5 py-2.5 text-sm text-[#121318] placeholder:text-[#8C8F9C] focus:border-[#F2542D] focus:bg-white focus:outline-none"
+                className="w-full border border-[#C8C8C0] bg-white px-3.5 py-2.5 text-sm text-[#070709] placeholder:text-[#8C8C86] focus:border-[#070709] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="client-name"
-                className="mb-1 block text-xs font-semibold text-[#121318]"
+                className="mb-1 block font-mono text-[11px] font-medium text-[#070709] uppercase"
               >
                 Client Name
               </label>
@@ -141,14 +148,14 @@ export function ApproveSaveStep({
                 value={clientName}
                 onChange={(e) => onClientNameChange(e.target.value)}
                 placeholder="e.g., Maya Patel"
-                className="w-full border border-[#D4D4DF] bg-[#FAFAFC] px-3.5 py-2.5 text-sm text-[#121318] placeholder:text-[#8C8F9C] focus:border-[#F2542D] focus:bg-white focus:outline-none"
+                className="w-full border border-[#C8C8C0] bg-white px-3.5 py-2.5 text-sm text-[#070709] placeholder:text-[#8C8C86] focus:border-[#070709] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="approved-by"
-                className="mb-1 block text-xs font-semibold text-[#121318]"
+                className="mb-1 block font-mono text-[11px] font-medium text-[#070709] uppercase"
               >
                 Approved By
               </label>
@@ -158,7 +165,7 @@ export function ApproveSaveStep({
                 value={approvedBy}
                 onChange={(e) => onApprovedByChange(e.target.value)}
                 placeholder="e.g., Maya Patel & Alex Chen"
-                className="w-full border border-[#D4D4DF] bg-[#FAFAFC] px-3.5 py-2.5 text-sm text-[#121318] placeholder:text-[#8C8F9C] focus:border-[#F2542D] focus:bg-white focus:outline-none"
+                className="w-full border border-[#C8C8C0] bg-white px-3.5 py-2.5 text-sm text-[#070709] placeholder:text-[#8C8C86] focus:border-[#070709] focus:outline-none"
               />
             </div>
 
@@ -166,7 +173,7 @@ export function ApproveSaveStep({
               <div>
                 <label
                   htmlFor="parent-brief"
-                  className="mb-1 block text-xs font-semibold text-[#121318]"
+                  className="mb-1 block font-mono text-[11px] font-medium text-[#070709] uppercase"
                 >
                   Version of existing brief (optional)
                 </label>
@@ -176,7 +183,7 @@ export function ApproveSaveStep({
                   onChange={(e) =>
                     onParentBriefIdChange(e.target.value ? Number(e.target.value) : null)
                   }
-                  className="w-full border border-[#D4D4DF] bg-[#FAFAFC] px-3.5 py-2.5 text-sm text-[#121318] focus:border-[#F2542D] focus:bg-white focus:outline-none"
+                  className="w-full border border-[#C8C8C0] bg-white px-3.5 py-2.5 text-sm text-[#070709] focus:border-[#070709] focus:outline-none"
                 >
                   <option value="">Save as new brief (v1)</option>
                   {savedBriefs.map((b) => (
@@ -189,7 +196,7 @@ export function ApproveSaveStep({
             )}
 
             {saveError && (
-              <div className="flex items-start gap-2 border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#991B1B]">
+              <div className="flex items-start gap-2 border border-[#991B1B] bg-[#FDF2F4] px-3.5 py-2.5 text-xs text-[#991B1B]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{saveError}</span>
               </div>
@@ -198,12 +205,12 @@ export function ApproveSaveStep({
             <button
               type="submit"
               disabled={!projectTitle.trim() || isSaving}
-              className="flex w-full items-center justify-center gap-2 rounded-sm bg-[#121318] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#F2542D] disabled:cursor-not-allowed disabled:bg-[#C0C2CE]"
+              className="flex w-full items-center justify-center gap-2 border border-[#070709] bg-[#070709] px-5 py-3 font-mono text-xs font-semibold tracking-wider text-[#ECECE8] uppercase transition-colors hover:bg-[#22222A] disabled:cursor-not-allowed disabled:border-[#C8C8C0] disabled:bg-[#D4D4CC] disabled:text-[#71717A]"
             >
               {isSaving ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Saving brief...
+                  Saving...
                 </>
               ) : (
                 <>
@@ -213,39 +220,35 @@ export function ApproveSaveStep({
               )}
             </button>
 
-            <div className="flex items-center gap-2 bg-[#FAFAFC] px-3 py-2 text-[11px] text-[#5C5E6B]">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#166534]" />
+            <div className="flex items-center gap-2 border border-[#C8C8C0] bg-white px-3 py-2 text-[11px] text-[#52525B]">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#16A34A]" />
               <span>Original client message text is never saved.</span>
             </div>
           </form>
         </section>
 
-        {/* Structured Preview */}
-        <section className="space-y-4 lg:col-span-7">
-          <div className="border border-[#EAEAF0] bg-white p-5 sm:p-6">
+        {/* Structured Scope Preview */}
+        <section className="divide-y divide-[#070709] lg:col-span-7">
+          <div className="p-5 sm:p-6">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h3 className="font-display text-base font-semibold text-[#121318]">
-                Scope Summary
-              </h3>
-              <span className="inline-flex items-center gap-1 rounded-sm bg-[#EEF9F2] px-2.5 py-0.5 text-[11px] font-medium text-[#166534]">
-                <CheckCircle2 className="h-3 w-3" />
+              <h3 className="text-base font-bold text-[#070709]">Scope Summary</h3>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#070709]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
                 {readiness.confirmed_count}/{findings.length} confirmed
               </span>
             </div>
 
-            <div className="divide-y divide-[#EAEAF0]">
+            <div className="divide-y divide-[#D4D4CC]">
               {findings.map((f) => (
                 <div
                   key={f.category}
                   className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-1 last:pb-1"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="font-display text-sm font-semibold text-[#121318]">
-                      {f.label}
-                    </p>
-                    <p className="mt-0.5 text-sm text-[#5C5E6B]">
+                    <p className="text-sm font-semibold text-[#070709]">{f.label}</p>
+                    <p className="mt-0.5 text-sm text-[#52525B]">
                       {f.value.trim() || (
-                        <span className="italic text-[#8C8F9C]">Not specified</span>
+                        <span className="italic text-[#8C8C86]">Not specified</span>
                       )}
                     </p>
                   </div>
@@ -255,20 +258,20 @@ export function ApproveSaveStep({
             </div>
           </div>
 
-          <div className="border border-[#EAEAF0] bg-white p-5">
+          <div className="p-5 sm:px-6">
             <div className="mb-2.5 flex items-center gap-2">
-              <Ban className="h-4 w-4 text-[#F2542D]" />
-              <h4 className="font-display text-sm font-semibold text-[#121318]">
+              <Ban className="h-4 w-4 text-[#070709]" />
+              <h4 className="text-sm font-semibold text-[#070709]">
                 Exclusions ({exclusions.length})
               </h4>
             </div>
             {exclusions.length === 0 ? (
-              <p className="text-xs text-[#8C8F9C]">No explicit exclusions recorded.</p>
+              <p className="text-xs text-[#71717A]">No explicit exclusions recorded.</p>
             ) : (
-              <ul className="space-y-1.5 text-sm text-[#5C5E6B]">
+              <ul className="space-y-1.5 text-sm text-[#52525B]">
                 {exclusions.map((e, i) => (
                   <li key={`${e.category}-${i}`} className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 bg-[#F2542D]" />
+                    <span className="h-1.5 w-1.5 bg-[#070709]" />
                     <span>{e.value}</span>
                   </li>
                 ))}
@@ -277,11 +280,12 @@ export function ApproveSaveStep({
           </div>
 
           {openQuestions.length > 0 && (
-            <div className="border border-[#FED7AA] bg-[#FFF7ED] p-5">
-              <h4 className="mb-2 font-display text-sm font-semibold text-[#9A3412]">
+            <div className="bg-[#F7F7F4] p-5 sm:px-6">
+              <h4 className="mb-2 flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wider text-[#070709] uppercase">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
                 Saved Open Questions ({openQuestions.length})
               </h4>
-              <ul className="space-y-1 text-xs text-[#9A3412]">
+              <ul className="space-y-1 text-xs text-[#52525B]">
                 {openQuestions.map((q, i) => (
                   <li key={i}>
                     {i + 1}. {q}
@@ -293,14 +297,14 @@ export function ApproveSaveStep({
         </section>
       </div>
 
-      <div className="flex items-center justify-between border-t border-[#EAEAF0] pt-4">
+      <div className="flex items-center justify-between border-t border-[#070709] pt-4">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 rounded-sm border border-[#D4D4DF] bg-white px-4 py-2.5 text-sm font-medium text-[#121318] hover:border-[#121318]"
+          className="inline-flex items-center gap-1.5 border border-[#070709] bg-white px-4 py-2.5 font-mono text-xs font-medium text-[#070709] uppercase hover:bg-[#F7F7F4]"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Questions
+          Back to Ask
         </button>
       </div>
     </div>

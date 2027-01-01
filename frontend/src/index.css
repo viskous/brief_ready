@@ -1,35 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-pixel: "Silkscreen", "JetBrains Mono", monospace;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas: #ffffff;
+  --color-canvas: #ecece8;
   --color-surface: #ffffff;
-  --color-surface-subtle: #fafafd;
-  --color-line: #eaeaf0;
-  --color-line-strong: #d4d4df;
+  --color-surface-subtle: #f7f7f4;
+  --color-line: #070709;
+  --color-line-muted: #c8c8c0;
 
-  --color-ink: #121318;
-  --color-ink-muted: #5c5e6b;
-  --color-ink-subtle: #8c8f9c;
-
-  --color-vermilion: #f2542d;
-  --color-vermilion-hover: #d9431f;
-  --color-lavender-wash: #ece9ff;
-
-  --color-confirmed-bg: #eef9f2;
-  --color-confirmed-text: #166534;
-  --color-confirmed-border: #bbf7d0;
-
-  --color-unclear-bg: #fff7ed;
-  --color-unclear-text: #9a3412;
-  --color-unclear-border: #fed7aa;
-
-  --color-missing-bg: #fef2f2;
-  --color-missing-text: #991b1b;
-  --color-missing-border: #fecaca;
+  --color-ink: #070709;
+  --color-ink-muted: #52525b;
+  --color-ink-subtle: #71717a;
 }
 
 @layer base {
@@ -40,7 +24,7 @@
   }
 
   h1, h2, h3, h4 {
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     color: var(--color-ink);
   }
 
@@ -49,28 +33,93 @@
   }
 }
 
-/* Subtle right-edge lavender atmospheric gradient inspired by architectural editorial layouts */
-.fabric-wash {
-  background: linear-gradient(110deg, #ffffff 55%, #f5f3ff 84%, #ebe8ff 100%);
+.font-pixel {
+  font-family: var(--font-pixel);
 }
 
-/* Hairline architectural grid lines */
-.fabric-grid-bg {
+/* Light TEXTMODE dot-matrix + subtle architectural gridlines */
+.textmode-light-grid {
+  background-color: #ecece8;
   background-image:
-    linear-gradient(to right, rgba(226, 226, 236, 0.45) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(226, 226, 236, 0.45) 1px, transparent 1px);
-  background-size: 96px 96px;
+    radial-gradient(rgba(7, 7, 9, 0.065) 1px, transparent 1px),
+    linear-gradient(to right, rgba(7, 7, 9, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(7, 7, 9, 0.04) 1px, transparent 1px);
+  background-size: 16px 16px, 96px 96px, 96px 96px;
 }
 
-/* Smooth highlight mark styling */
+.textmode-light-blush {
+  background:
+    radial-gradient(circle at 18% 25%, rgba(185, 42, 62, 0.09) 0%, transparent 55%),
+    #f7f7f4;
+}
+
+/* TEXTMODE blinking digital step animations */
+@keyframes textmodeBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0.25;
+  }
+}
+
+.animate-textmode-blink {
+  animation: textmodeBlink 1.15s steps(2, end) infinite;
+}
+
+/* macOS-style Genie squeeze-out / squeeze-in window animations */
+@keyframes genieIn {
+  0% {
+    opacity: 0.15;
+    transform: translate3d(var(--genie-x, 0px), var(--genie-y, 90px), 0)
+      scale(var(--genie-sx, 0.14), var(--genie-sy, 0.06)) skewX(-8deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(calc(var(--genie-x, 0px) * 0.12), calc(var(--genie-y, 90px) * 0.12), 0)
+      scale(1.02, 0.97) skewX(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1, 1) skewX(0deg);
+  }
+}
+
+@keyframes genieOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1, 1) skewX(0deg);
+  }
+  38% {
+    opacity: 0.92;
+    transform: translate3d(calc(var(--genie-x, 0px) * 0.26), calc(var(--genie-y, 90px) * 0.26), 0)
+      scale(0.68, 0.42) skewX(6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--genie-x, 0px), var(--genie-y, 90px), 0)
+      scale(var(--genie-sx, 0.12), var(--genie-sy, 0.05)) skewX(-10deg);
+  }
+}
+
+.animate-genie-in {
+  transform-origin: center center;
+  animation: genieIn 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-genie-out {
+  transform-origin: center center;
+  animation: genieOut 280ms cubic-bezier(0.55, 0, 0.85, 0.45) forwards;
+}
+
 mark.quote-mark {
   border-radius: 2px;
-  padding: 0.06rem 0.2rem;
+  padding: 0.06rem 0.22rem;
   transition: box-shadow 150ms ease, background-color 150ms ease;
 }
 
 mark.quote-mark-active {
-  box-shadow: 0 0 0 2px #f2542d;
+  box-shadow: 0 0 0 1.5px #070709;
 }
 
 ::-webkit-scrollbar {
@@ -79,14 +128,14 @@ mark.quote-mark-active {
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #ecece8;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d4d4df;
-  border-radius: 999px;
+  background: #b8b8b0;
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a5a7b8;
+  background: #71717a;
 }

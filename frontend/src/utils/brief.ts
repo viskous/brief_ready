@@ -223,32 +223,32 @@ export function getChangeTypeMeta(changeType: string): ChangeTypeMeta {
     case 'added_scope':
       return {
         label: 'Added Scope',
-        badgeClass: 'bg-[#EEF9F2] text-[#166534] border-[#BBF7D0]',
+        badgeClass: 'bg-white text-[#070709] border-[#C8C8C0]',
         borderClass: 'border-l-[#16A34A]',
       }
     case 'modified_scope':
       return {
         label: 'Modified Scope',
-        badgeClass: 'bg-[#FFF7ED] text-[#9A3412] border-[#FED7AA]',
-        borderClass: 'border-l-[#F2542D]',
+        badgeClass: 'bg-white text-[#070709] border-[#C8C8C0]',
+        borderClass: 'border-l-[#D97706]',
       }
     case 'added_exclusion':
       return {
         label: 'Added Exclusion',
-        badgeClass: 'bg-[#ECE9FF] text-[#121318] border-[#D4D0F5]',
-        borderClass: 'border-l-[#6D5DF6]',
+        badgeClass: 'bg-white text-[#070709] border-[#C8C8C0]',
+        borderClass: 'border-l-[#6D28D9]',
       }
     case 'removed_exclusion':
       return {
         label: 'Removed Exclusion',
-        badgeClass: 'bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]',
+        badgeClass: 'bg-[#FDF2F4] text-[#7F1D1D] border-[#DFB5BC]',
         borderClass: 'border-l-[#DC2626]',
       }
     default:
       return {
         label: changeType.replace(/_/g, ' '),
-        badgeClass: 'bg-[#F4F4F8] text-[#121318] border-[#D4D4DF]',
-        borderClass: 'border-l-[#121318]',
+        badgeClass: 'bg-white text-[#070709] border-[#C8C8C0]',
+        borderClass: 'border-l-[#070709]',
       }
   }
 }

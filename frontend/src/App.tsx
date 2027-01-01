@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, ApiError } from './api/client'
 import { ApproveSaveStep } from './components/ApproveSaveStep'
+import {
+  FloatingMessageWindow,
+  type GenieOriginRect,
+} from './components/FloatingMessageWindow'
 import { Header, type WorkspaceTab } from './components/Header'
 import { PasteAnalyzeStep } from './components/PasteAnalyzeStep'
 import { QuestionsReplyStep } from './components/QuestionsReplyStep'
@@ -25,6 +29,12 @@ export default function App() {
 
   const [healthError, setHealthError] = useState(false)
   const [checklist, setChecklist] = useState<ChecklistItem[]>([])
+
+  // Floating black PC message window state (persists across all stages & pages)
+  const [isInputOpen, setIsInputOpen] = useState(false)
+  const [isInputMinimized, setIsInputMinimized] = useState(false)
+  const [isInputMaximized, setIsInputMaximized] = useState(false)
+  const [genieOriginRect, setGenieOriginRect] = useState<GenieOriginRect | null>(null)
 
   const [message, setMessage] = useState('')
   const [analyzedMessage, setAnalyzedMessage] = useState('')
@@ -104,6 +114,20 @@ export default function App() {
     setActiveTab('workflow')
     setStage(next)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleOpenWindowFromButton = (rect: GenieOriginRect) => {
+    setGenieOriginRect(rect)
+    setIsInputOpen(true)
+    setIsInputMinimized(false)
+  }
+
+  const handleLoadSampleAndOpen = (text: string, rect: GenieOriginRect) => {
+    setMessage(text)
+    setAnalyzeError(null)
+    setGenieOriginRect(rect)
+    setIsInputOpen(true)
+    setIsInputMinimized(false)
   }
 
   const handleAnalyze = async () => {
@@ -366,11 +390,14 @@ export default function App() {
     setSaveError(null)
     setAnalyzeError(null)
     setHasAnalysis(false)
+    setIsInputOpen(true)
+    setIsInputMinimized(false)
+    setGenieOriginRect(null)
     goToStage(1)
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white fabric-grid-bg text-[#121318]">
+    <div className="flex min-h-screen flex-col textmode-light-grid text-[#070709]">
       <Header
         activeTab={activeTab}
         currentStage={stage}
@@ -395,12 +422,11 @@ export default function App() {
             {stage === 1 && (
               <PasteAnalyzeStep
                 message={message}
-                onMessageChange={setMessage}
-                onAnalyze={() => void handleAnalyze()}
                 isAnalyzing={isAnalyzing}
-                error={analyzeError}
-                isNetworkError={analyzeNetworkError}
-                onRetryConnection={() => void loadHealthAndChecklist()}
+                isWindowOpen={isInputOpen}
+                isWindowMinimized={isInputMinimized}
+                onOpenWindow={handleOpenWindowFromButton}
+                onLoadSampleAndOpen={handleLoadSampleAndOpen}
                 checklist={checklist}
               />
             )}
@@ -479,13 +505,60 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#EAEAF0] bg-white/90">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-[#8C8F9C] sm:px-6">
-          <span>
-            <strong className="font-semibold text-[#121318]">BriefReady</strong> — Agree before
-            you build.
-          </span>
-          <span>Raw client messages are processed in memory and never stored.</span>
+      {/* Persistent Floating Black PC-Tab Message Window */}
+      <FloatingMessageWindow
+        isOpen={isInputOpen}
+        isMinimized={isInputMinimized}
+        isMaximized={isInputMaximized}
+        originRect={genieOriginRect}
+        message={message}
+        onMessageChange={setMessage}
+        onAnalyze={() => void handleAnalyze()}
+        isAnalyzing={isAnalyzing}
+        error={analyzeError}
+        isNetworkError={analyzeNetworkError}
+        onRetryConnection={() => void loadHealthAndChecklist()}
+        onMinimize={() => setIsInputMinimized(true)}
+        onRestoreFromDock={(rect) => {
+          setGenieOriginRect(rect)
+          setIsInputMinimized(false)
+        }}
+        onToggleMaximize={() => setIsInputMaximized((prev) => !prev)}
+        onCloseAndClear={() => {
+          setMessage('')
+          setAnalyzeError(null)
+          setIsInputOpen(false)
+          setIsInputMinimized(false)
+          setIsInputMaximized(false)
+        }}
+      />
+
+      {/* Compact Light #ECECE8 Privacy Footer Band */}
+      <footer className="border-t border-[#070709] textmode-light-blush text-[#070709]">
+        <div className="mx-auto grid max-w-6xl items-center gap-4 px-4 py-5 sm:px-6 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <p className="font-pixel text-sm tracking-wide text-[#070709] uppercase">
+              Your messages never become our data.
+            </p>
+            <p className="mt-1 text-xs text-[#52525B]">
+              Client messages are analyzed strictly in memory. Only structured, agreed briefs you
+              save are kept.
+            </p>
+          </div>
+          <div className="grid grid-cols-3 border-t border-[#C8C8C0] pt-3 font-mono text-[11px] lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+            <div>
+              <p className="text-[10px] text-[#71717A] uppercase">Processing</p>
+              <p className="mt-0.5 font-semibold text-[#070709]">IN MEMORY</p>
+            </div>
+            <div>
+              <p className="text-[10px] text-[#71717A] uppercase">Raw Messages</p>
+              <p className="mt-0.5 font-semibold text-[#070709]">NONE STORED</p>
+            </div>
+            <div>
+              <p className="text-[10px] text-[#71717A] uppercase">Auto-Send</p>
+              <p className="mt-0.5 font-semibold text-[#070709]">DISABLED</p>
+            </div>
+          </div>
         </div>
       </footer>
     </div>
