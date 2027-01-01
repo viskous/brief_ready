@@ -1,0 +1,39 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Node / Frontend
+node_modules/
+dist/
+*.local
+
+# Python / Virtualenvs / Caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local SQLite databases (never commit local state)
+briefready.db
+*.db
+*.sqlite
+*.sqlite3
+
+# ML weights & run artifacts
+ml/checkpoints/
+ml/outputs/
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #faf8fb;
+  --color-surface: #ffffff;
+  --color-line: #e9e2ee;
+  --color-line-strong: #d8cde0;
+
+  --color-ink: #1e1b24;
+  --color-plum: #2d1e2f;
+  --color-ink-muted: #5f5669;
+  --color-ink-subtle: #887d93;
+
+  --color-lavender: #ede7f6;
+  --color-lavender-soft: #f5f1fa;
+  --color-accent: #6b4c7a;
+  --color-accent-hover: #563a63;
+
+  --color-confirmed-bg: #eaf4ee;
+  --color-confirmed-text: #215737;
+  --color-confirmed-border: #c1decb;
+
+  --color-unclear-bg: #fcf3e1;
+  --color-unclear-text: #85530e;
+  --color-unclear-border: #eed29a;
+
+  --color-missing-bg: #fceceb;
+  --color-missing-text: #962b2b;
+  --color-missing-border: #efc1bd;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    color: var(--color-plum);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Smooth highlight mark styling */
+mark.quote-mark {
+  border-radius: 0.25rem;
+  padding: 0.08rem 0.22rem;
+  transition: box-shadow 160ms ease, background-color 160ms ease;
+}
+
+mark.quote-mark-active {
+  box-shadow: 0 0 0 2px #6b4c7a;
+}
+
+/* Subtle custom scrollbars for split panes */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d8cde0;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b9a9c4;
+}
