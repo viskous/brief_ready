@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from app.api.deps import get_active_extractor, get_brief_repository
 from app.db.repository import BriefRepository
 from app.extractors.base import BaseExtractor
+from app.extractors.rule_fallback import RuleFallbackExtractor
 from app.main import app
 from app.schemas import ExtractedPoint, FindingStatus
 
@@ -35,6 +36,7 @@ class StubReplyExtractor(BaseExtractor):
 def client(tmp_path: Path):
     repo = BriefRepository(str(tmp_path / "api_test.db"))
     app.dependency_overrides[get_brief_repository] = lambda: repo
+    app.dependency_overrides[get_active_extractor] = RuleFallbackExtractor
     yield TestClient(app)
     app.dependency_overrides.clear()
 
