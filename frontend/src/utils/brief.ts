@@ -17,19 +17,19 @@ export const SAMPLE_MESSAGES: SampleMessage[] = [
   {
     id: 'vague',
     label: 'Vague request',
-    tag: 'Flags unclear & missing',
+    tag: 'Missing & unclear',
     text: 'Build a modern website quickly.',
   },
   {
     id: 'bakery',
     label: 'Bakery website + exclusion',
-    tag: 'Extracts out-of-scope',
+    tag: 'Out-of-scope item',
     text: 'Need a bakery website with Home, Menu, and Contact pages. No login needed. Live by May 15.',
   },
   {
     id: 'contradiction',
     label: 'Conflicting page structure',
-    tag: 'Triggers contradiction',
+    tag: 'Contradiction',
     text: 'I want a one page site with separate pages for About, Menu, and Contact.',
   },
 ]
@@ -223,32 +223,32 @@ export function getChangeTypeMeta(changeType: string): ChangeTypeMeta {
     case 'added_scope':
       return {
         label: 'Added Scope',
-        badgeClass: 'bg-[#EAF4EE] text-[#215737] border-[#C1DECB]',
-        borderClass: 'border-l-[#3E8E5E]',
+        badgeClass: 'bg-[#EEF9F2] text-[#166534] border-[#BBF7D0]',
+        borderClass: 'border-l-[#16A34A]',
       }
     case 'modified_scope':
       return {
         label: 'Modified Scope',
-        badgeClass: 'bg-[#FCF3E1] text-[#85530E] border-[#EED29A]',
-        borderClass: 'border-l-[#C98821]',
+        badgeClass: 'bg-[#FFF7ED] text-[#9A3412] border-[#FED7AA]',
+        borderClass: 'border-l-[#F2542D]',
       }
     case 'added_exclusion':
       return {
         label: 'Added Exclusion',
-        badgeClass: 'bg-[#F2EFF5] text-[#4A3F55] border-[#D8CDE0]',
-        borderClass: 'border-l-[#6B4C7A]',
+        badgeClass: 'bg-[#ECE9FF] text-[#121318] border-[#D4D0F5]',
+        borderClass: 'border-l-[#6D5DF6]',
       }
     case 'removed_exclusion':
       return {
         label: 'Removed Exclusion',
-        badgeClass: 'bg-[#FCECEB] text-[#962B2B] border-[#EFC1BD]',
-        borderClass: 'border-l-[#C44943]',
+        badgeClass: 'bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]',
+        borderClass: 'border-l-[#DC2626]',
       }
     default:
       return {
         label: changeType.replace(/_/g, ' '),
-        badgeClass: 'bg-[#F5F1FA] text-[#563A63] border-[#D8CDE0]',
-        borderClass: 'border-l-[#6B4C7A]',
+        badgeClass: 'bg-[#F4F4F8] text-[#121318] border-[#D4D4DF]',
+        borderClass: 'border-l-[#121318]',
       }
   }
 }

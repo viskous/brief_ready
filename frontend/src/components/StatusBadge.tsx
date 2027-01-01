@@ -12,21 +12,21 @@ export const STATUS_CONFIG: Record<
 > = {
   confirmed: {
     label: 'Confirmed',
-    classes: 'bg-[#EAF4EE] text-[#215737] border-[#C1DECB]',
-    dotClass: 'bg-[#2E7D4F]',
-    activePill: 'bg-[#215737] text-white border-[#215737]',
+    classes: 'bg-[#EEF9F2] text-[#166534] border-[#BBF7D0]',
+    dotClass: 'bg-[#16A34A]',
+    activePill: 'bg-[#121318] text-white border-[#121318]',
   },
   unclear: {
     label: 'Unclear',
-    classes: 'bg-[#FCF3E1] text-[#85530E] border-[#EED29A]',
-    dotClass: 'bg-[#C48216]',
-    activePill: 'bg-[#85530E] text-white border-[#85530E]',
+    classes: 'bg-[#FFF7ED] text-[#9A3412] border-[#FED7AA]',
+    dotClass: 'bg-[#F2542D]',
+    activePill: 'bg-[#F2542D] text-white border-[#F2542D]',
   },
   missing: {
     label: 'Missing',
-    classes: 'bg-[#FCECEB] text-[#962B2B] border-[#EFC1BD]',
-    dotClass: 'bg-[#B83B35]',
-    activePill: 'bg-[#962B2B] text-white border-[#962B2B]',
+    classes: 'bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]',
+    dotClass: 'bg-[#DC2626]',
+    activePill: 'bg-[#991B1B] text-white border-[#991B1B]',
   },
 }
 
@@ -37,15 +37,15 @@ interface StatusBadgeProps {
 
 export function StatusBadge({ status, size = 'md' }: StatusBadgeProps) {
   const cfg = STATUS_CONFIG[status]
-  const sizeClass = size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-xs'
+  const sizeClass = size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-0.5 text-xs'
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border font-medium ${sizeClass} ${cfg.classes}`}
+      className={`inline-flex items-center gap-1.5 rounded-sm border font-medium ${sizeClass} ${cfg.classes}`}
     >
-      {status === 'confirmed' && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
-      {status === 'unclear' && <HelpCircle className="h-3.5 w-3.5 shrink-0" />}
-      {status === 'missing' && <CircleDashed className="h-3.5 w-3.5 shrink-0" />}
+      {status === 'confirmed' && <CheckCircle2 className="h-3 w-3 shrink-0" />}
+      {status === 'unclear' && <HelpCircle className="h-3 w-3 shrink-0" />}
+      {status === 'missing' && <CircleDashed className="h-3 w-3 shrink-0" />}
       <span>{cfg.label}</span>
     </span>
   )
@@ -64,17 +64,17 @@ export function QuoteCheckBadge({ quote, verified, needsReview }: QuoteCheckBadg
 
   if (verified && !needsReview) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-[#C1DECB] bg-[#F3FAF5] px-2 py-0.5 text-[11px] font-medium text-[#215737]">
+      <span className="inline-flex items-center gap-1 rounded-sm border border-[#BBF7D0] bg-[#EEF9F2] px-2 py-0.5 text-[11px] font-medium text-[#166534]">
         <ShieldCheck className="h-3 w-3 shrink-0" />
-        Quote Verified
+        Verified Quote
       </span>
     )
   }
 
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-[#ECB8BC] bg-[#FBEAEA] px-2 py-0.5 text-[11px] font-medium text-[#8E2028]">
+    <span className="inline-flex items-center gap-1 rounded-sm border border-[#FECACA] bg-[#FEF2F2] px-2 py-0.5 text-[11px] font-medium text-[#991B1B]">
       <AlertTriangle className="h-3 w-3 shrink-0" />
-      {verified ? 'Needs Review' : 'Unmatched Quote'}
+      {verified ? 'Needs Review' : 'Check Quote'}
     </span>
   )
 }

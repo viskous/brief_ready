@@ -1,125 +1,202 @@
-import { FileCheck2, Shield, Sparkles } from 'lucide-react'
-import type { HealthResponse } from '../types/api'
+import { Plus } from 'lucide-react'
+import type { WorkflowStage } from './StageStepper'
 
 export type WorkspaceTab = 'workflow' | 'briefs'
 
 interface HeaderProps {
   activeTab: WorkspaceTab
-  onSelectTab: (tab: WorkspaceTab) => void
+  currentStage: WorkflowStage
+  hasAnalysis: boolean
+  openDecisionsCount: number
+  contradictionsCount: number
   savedCount: number
-  health: HealthResponse | null
-  healthError: boolean
-  onRetryHealth: () => void
+  isOffline: boolean
+  onSelectStage: (stage: WorkflowStage) => void
+  onSelectSaved: () => void
+  onStartNewBrief: () => void
+  onRetryConnection: () => void
 }
+
+const NAV_STAGES: { id: WorkflowStage; label: string }[] = [
+  { id: 1, label: 'Paste' },
+  { id: 2, label: 'Check' },
+  { id: 3, label: 'Ask' },
+  { id: 4, label: 'Agree' },
+]
 
 export function Header({
   activeTab,
-  onSelectTab,
+  currentStage,
+  hasAnalysis,
+  openDecisionsCount,
+  contradictionsCount,
   savedCount,
-  health,
-  healthError,
-  onRetryHealth,
+  isOffline,
+  onSelectStage,
+  onSelectSaved,
+  onStartNewBrief,
+  onRetryConnection,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E9E2EE] bg-[#FAF8FB]/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        {/* Brand */}
+    <header className="sticky top-0 z-30 border-b border-[#EAEAF0] bg-white/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        {/* Brand Wordmark */}
         <button
           type="button"
-          onClick={() => onSelectTab('workflow')}
+          onClick={() => onSelectStage(1)}
           className="group flex items-center gap-2.5 text-left focus:outline-none"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D8CDE0] bg-[#EDE7F6] text-[#2D1E2F] transition-colors group-hover:bg-[#E2D8F0]">
-            <FileCheck2 className="h-4.5 w-4.5" strokeWidth={2.2} />
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-display text-base font-bold tracking-tight text-[#2D1E2F]">
-                BriefReady
-              </span>
-              <span className="hidden rounded-full bg-[#F2EFF5] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#6B4C7A] sm:inline">
-                v{health?.version ?? '0.1'}
-              </span>
-            </div>
-            <p className="text-[11px] leading-none text-[#887D93]">
-              Paste. Check. Ask. Agree.
-            </p>
-          </div>
+          {/* Geometric Emblem */}
+          <svg
+            viewBox="0 0 24 24"
+            className="h-5 w-5 shrink-0 text-[#121318] transition-transform duration-200 group-hover:rotate-45"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z" />
+          </svg>
+          <span className="font-display text-base font-bold tracking-[0.06em] text-[#121318] uppercase">
+            BriefReady
+          </span>
         </button>
 
-        {/* Primary Tabs */}
+        {/* Unboxed Clickable Text Navigation */}
         <nav
-          aria-label="Workspace navigation"
-          className="flex items-center rounded-full border border-[#E9E2EE] bg-white p-1"
+          aria-label="Primary navigation"
+          className="hidden items-center gap-6 md:flex"
         >
+          {NAV_STAGES.map((item) => {
+            const isActive = activeTab === 'workflow' && currentStage === item.id
+            const isDisabled = item.id > 1 && !hasAnalysis
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                disabled={isDisabled}
+                onClick={() => onSelectStage(item.id)}
+                className={`relative inline-flex items-center gap-1.5 py-1 text-sm transition-colors focus:outline-none ${
+                  isActive
+                    ? 'font-semibold text-[#121318]'
+                    : isDisabled
+                      ? 'cursor-not-allowed text-[#C0C2CE]'
+                      : 'text-[#5C5E6B] hover:text-[#121318]'
+                }`}
+              >
+                <span>{item.label}</span>
+
+                {item.id === 2 && hasAnalysis && contradictionsCount > 0 && (
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-[#F2542D]"
+                    title={`${contradictionsCount} contradiction(s) found`}
+                  />
+                )}
+
+                {item.id === 3 && hasAnalysis && openDecisionsCount > 0 && (
+                  <span className="rounded-full bg-[#121318] px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-white">
+                    {String(openDecisionsCount).padStart(2, '0')}
+                  </span>
+                )}
+
+                {isActive && (
+                  <span className="absolute right-0 -bottom-[17px] left-0 h-[2px] bg-[#F2542D]" />
+                )}
+              </button>
+            )
+          })}
+
+          <span className="h-3.5 w-px bg-[#EAEAF0]" aria-hidden="true" />
+
           <button
             type="button"
-            onClick={() => onSelectTab('workflow')}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-              activeTab === 'workflow'
-                ? 'bg-[#2D1E2F] text-white'
-                : 'text-[#5F5669] hover:text-[#2D1E2F]'
-            }`}
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>New Brief</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectTab('briefs')}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+            onClick={onSelectSaved}
+            className={`relative inline-flex items-center gap-1.5 py-1 text-sm transition-colors focus:outline-none ${
               activeTab === 'briefs'
-                ? 'bg-[#2D1E2F] text-white'
-                : 'text-[#5F5669] hover:text-[#2D1E2F]'
+                ? 'font-semibold text-[#121318]'
+                : 'text-[#5C5E6B] hover:text-[#121318]'
             }`}
           >
             <span>Saved Briefs</span>
-            <span
-              className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none ${
-                activeTab === 'briefs'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-[#EDE7F6] text-[#563A63]'
-              }`}
-            >
-              {savedCount}
+            <span className="rounded-full bg-[#121318] px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none text-white">
+              {String(savedCount).padStart(2, '0')}
             </span>
+            {activeTab === 'briefs' && (
+              <span className="absolute right-0 -bottom-[17px] left-0 h-[2px] bg-[#F2542D]" />
+            )}
           </button>
         </nav>
 
-        {/* Live API Status Pill */}
-        <div className="hidden items-center gap-2 md:flex">
-          {health ? (
-            <div className="flex items-center gap-2 rounded-full border border-[#E9E2EE] bg-white px-3 py-1.5 text-xs text-[#5F5669]">
-              <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#2E7D4F]" />
-                <span className="font-mono text-[11px] font-medium text-[#2D1E2F]">
-                  {health.extractor_backend}
-                </span>
-              </span>
-              <span className="h-3 w-px bg-[#E9E2EE]" />
-              <span className="inline-flex items-center gap-1 text-[11px] text-[#215737]">
-                <Shield className="h-3 w-3" />
-                No raw storage
-              </span>
-            </div>
-          ) : healthError ? (
+        {/* Right Action */}
+        <div className="flex items-center gap-2.5">
+          {isOffline && (
             <button
               type="button"
-              onClick={onRetryHealth}
-              className="flex items-center gap-1.5 rounded-full border border-[#EFC1BD] bg-[#FCECEB] px-3 py-1.5 text-xs font-medium text-[#962B2B] transition-colors hover:bg-[#F8DDDB]"
-              title="Click to retry connecting to the FastAPI backend"
+              onClick={onRetryConnection}
+              className="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-[#991B1B] underline decoration-[#FECACA] underline-offset-4 hover:text-[#7F1D1D]"
             >
-              <span className="h-2 w-2 rounded-full bg-[#B83B35]" />
-              API offline — retry
+              <span className="h-1.5 w-1.5 rounded-full bg-[#F2542D]" />
+              Offline · Retry
             </button>
-          ) : (
-            <div className="flex items-center gap-1.5 rounded-full border border-[#E9E2EE] bg-white px-3 py-1.5 text-xs text-[#887D93]">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-[#C48216]" />
-              Connecting API…
-            </div>
           )}
+
+          <button
+            type="button"
+            onClick={onStartNewBrief}
+            className="inline-flex items-center gap-1.5 rounded-sm border border-[#D4D4DF] bg-white px-3.5 py-1.5 text-xs font-medium tracking-wider text-[#121318] uppercase transition-colors hover:border-[#121318] hover:bg-[#FAF8FD]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>New Brief</span>
+          </button>
         </div>
       </div>
+
+      {/* Mobile Unboxed Text Nav */}
+      <nav
+        aria-label="Mobile navigation"
+        className="flex items-center gap-4 overflow-x-auto border-t border-[#EAEAF0] px-4 py-2 md:hidden"
+      >
+        {NAV_STAGES.map((item) => {
+          const isActive = activeTab === 'workflow' && currentStage === item.id
+          const isDisabled = item.id > 1 && !hasAnalysis
+          return (
+            <button
+              key={item.id}
+              type="button"
+              disabled={isDisabled}
+              onClick={() => onSelectStage(item.id)}
+              className={`inline-flex shrink-0 items-center gap-1 text-xs ${
+                isActive
+                  ? 'font-semibold text-[#121318] underline decoration-[#F2542D] decoration-2 underline-offset-4'
+                  : isDisabled
+                    ? 'cursor-not-allowed text-[#C0C2CE]'
+                    : 'text-[#5C5E6B]'
+              }`}
+            >
+              <span>{item.label}</span>
+              {item.id === 3 && hasAnalysis && openDecisionsCount > 0 && (
+                <span className="rounded-full bg-[#121318] px-1.5 py-0.5 font-mono text-[9px] leading-none text-white">
+                  {openDecisionsCount}
+                </span>
+              )}
+            </button>
+          )
+        })}
+
+        <button
+          type="button"
+          onClick={onSelectSaved}
+          className={`inline-flex shrink-0 items-center gap-1 text-xs ${
+            activeTab === 'briefs'
+              ? 'font-semibold text-[#121318] underline decoration-[#F2542D] decoration-2 underline-offset-4'
+              : 'text-[#5C5E6B]'
+          }`}
+        >
+          <span>Saved Briefs</span>
+          <span className="rounded-full bg-[#121318] px-1.5 py-0.5 font-mono text-[9px] leading-none text-white">
+            {savedCount}
+          </span>
+        </button>
+      </nav>
     </header>
   )
 }

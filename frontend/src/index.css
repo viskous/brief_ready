@@ -1,36 +1,35 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas: #faf8fb;
+  --color-canvas: #ffffff;
   --color-surface: #ffffff;
-  --color-line: #e9e2ee;
-  --color-line-strong: #d8cde0;
+  --color-surface-subtle: #fafafd;
+  --color-line: #eaeaf0;
+  --color-line-strong: #d4d4df;
 
-  --color-ink: #1e1b24;
-  --color-plum: #2d1e2f;
-  --color-ink-muted: #5f5669;
-  --color-ink-subtle: #887d93;
+  --color-ink: #121318;
+  --color-ink-muted: #5c5e6b;
+  --color-ink-subtle: #8c8f9c;
 
-  --color-lavender: #ede7f6;
-  --color-lavender-soft: #f5f1fa;
-  --color-accent: #6b4c7a;
-  --color-accent-hover: #563a63;
+  --color-vermilion: #f2542d;
+  --color-vermilion-hover: #d9431f;
+  --color-lavender-wash: #ece9ff;
 
-  --color-confirmed-bg: #eaf4ee;
-  --color-confirmed-text: #215737;
-  --color-confirmed-border: #c1decb;
+  --color-confirmed-bg: #eef9f2;
+  --color-confirmed-text: #166534;
+  --color-confirmed-border: #bbf7d0;
 
-  --color-unclear-bg: #fcf3e1;
-  --color-unclear-text: #85530e;
-  --color-unclear-border: #eed29a;
+  --color-unclear-bg: #fff7ed;
+  --color-unclear-text: #9a3412;
+  --color-unclear-border: #fed7aa;
 
-  --color-missing-bg: #fceceb;
-  --color-missing-text: #962b2b;
-  --color-missing-border: #efc1bd;
+  --color-missing-bg: #fef2f2;
+  --color-missing-text: #991b1b;
+  --color-missing-border: #fecaca;
 }
 
 @layer base {
@@ -42,7 +41,7 @@
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    color: var(--color-plum);
+    color: var(--color-ink);
   }
 
   code, pre, .font-mono {
@@ -50,21 +49,33 @@
   }
 }
 
+/* Subtle right-edge lavender atmospheric gradient inspired by architectural editorial layouts */
+.fabric-wash {
+  background: linear-gradient(110deg, #ffffff 55%, #f5f3ff 84%, #ebe8ff 100%);
+}
+
+/* Hairline architectural grid lines */
+.fabric-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(226, 226, 236, 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226, 226, 236, 0.45) 1px, transparent 1px);
+  background-size: 96px 96px;
+}
+
 /* Smooth highlight mark styling */
 mark.quote-mark {
-  border-radius: 0.25rem;
-  padding: 0.08rem 0.22rem;
-  transition: box-shadow 160ms ease, background-color 160ms ease;
+  border-radius: 2px;
+  padding: 0.06rem 0.2rem;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
 }
 
 mark.quote-mark-active {
-  box-shadow: 0 0 0 2px #6b4c7a;
+  box-shadow: 0 0 0 2px #f2542d;
 }
 
-/* Subtle custom scrollbars for split panes */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -72,10 +83,10 @@ mark.quote-mark-active {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d8cde0;
+  background: #d4d4df;
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #b9a9c4;
+  background: #a5a7b8;
 }

@@ -13,15 +13,15 @@ interface QuoteHighlighterProps {
 
 function getHighlightClasses(target: HighlightTarget): string {
   if (target.isExclusion) {
-    return 'bg-[#EDE7F6] text-[#2D1E2F] border-b-2 border-[#6B4C7A]'
+    return 'bg-[#ECE9FF] text-[#121318] border-b-2 border-[#6D5DF6]'
   }
   if (target.status === 'confirmed') {
-    return 'bg-[#DFF0E5] text-[#1A452B] border-b-2 border-[#2E7D4F]'
+    return 'bg-[#DCFCE7] text-[#14532D] border-b-2 border-[#16A34A]'
   }
   if (target.status === 'unclear') {
-    return 'bg-[#FBEAC8] text-[#6B4109] border-b-2 border-[#C48216]'
+    return 'bg-[#FFEDD5] text-[#7C2D12] border-b-2 border-[#F2542D]'
   }
-  return 'bg-[#F8DADA] text-[#7B1E1E] border-b-2 border-[#B83B35]'
+  return 'bg-[#FEE2E2] text-[#7F1D1D] border-b-2 border-[#DC2626]'
 }
 
 export function QuoteHighlighter({
@@ -68,33 +68,33 @@ export function QuoteHighlighter({
     : undefined
 
   return (
-    <section className="rounded-2xl border border-[#E9E2EE] bg-white p-5">
+    <section className="border border-[#EAEAF0] bg-white p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Eye className="h-4 w-4 text-[#6B4C7A]" />
-          <h3 className="font-display text-sm font-semibold text-[#2D1E2F]">{label}</h3>
-          <span className="rounded-full bg-[#F5F1FA] px-2 py-0.5 font-mono text-[10px] font-medium text-[#6B4C7A]">
-            {targets.length} verified span{targets.length === 1 ? '' : 's'}
+          <Eye className="h-4 w-4 text-[#F2542D]" />
+          <h3 className="font-display text-sm font-semibold text-[#121318]">{label}</h3>
+          <span className="rounded-sm bg-[#F4F4F8] px-2 py-0.5 text-[11px] font-medium text-[#5C5E6B]">
+            {targets.length} verified quote{targets.length === 1 ? '' : 's'}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#5F5669]">
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#DFF0E5] border border-[#2E7D4F]/50" />
+        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#5C5E6B]">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 border border-[#16A34A]/50 bg-[#DCFCE7]" />
             Confirmed
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#FBEAC8] border border-[#C48216]/50" />
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 border border-[#F2542D]/50 bg-[#FFEDD5]" />
             Unclear
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#EDE7F6] border border-[#6B4C7A]/50" />
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 border border-[#6D5DF6]/50 bg-[#ECE9FF]" />
             Exclusion
           </span>
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#EDE8F1] bg-[#FAF8FB] px-4 py-3.5 text-[15px] leading-relaxed text-[#1E1B24] whitespace-pre-wrap break-words">
+      <div className="border border-[#EAEAF0] bg-[#FAFAFC] px-4 py-3.5 text-[15px] leading-relaxed whitespace-pre-wrap break-words text-[#121318]">
         {segments.map((seg, i) => {
           if (seg.highlights.length === 0) {
             return <span key={`${seg.start}-${i}`}>{seg.text}</span>
@@ -103,14 +103,11 @@ export function QuoteHighlighter({
           const primary =
             seg.highlights.find((h) => h.id === activeCategory) ?? seg.highlights[0]
           const isActive = seg.highlights.some((h) => h.id === activeCategory)
-          const title = seg.highlights
-            .map((h) => `${h.label} [${h.start}:${h.end}]`)
-            .join(' · ')
 
           return (
             <mark
               key={`${seg.start}-${i}`}
-              title={title}
+              title={seg.highlights.map((h) => h.label).join(' · ')}
               onClick={() => onSelectTarget(primary.id)}
               className={`quote-mark cursor-pointer ${getHighlightClasses(primary)} ${
                 isActive ? 'quote-mark-active' : ''
@@ -123,18 +120,15 @@ export function QuoteHighlighter({
       </div>
 
       {activeTarget ? (
-        <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-[#5F5669]">
-          <span className="font-medium text-[#2D1E2F]">{activeTarget.label}</span>
-          <span className="font-mono text-[11px] text-[#6B4C7A]">
-            span [{activeTarget.start}..{activeTarget.end}]
-          </span>
-          <span className="font-mono text-[11px] text-[#887D93]">
-            "{activeTarget.matchedText}"
+        <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-[#5C5E6B]">
+          <span className="font-semibold text-[#121318]">{activeTarget.label}:</span>
+          <span className="rounded-sm bg-[#F4F4F8] px-2 py-0.5 text-[#121318]">
+            &ldquo;{activeTarget.matchedText}&rdquo;
           </span>
         </div>
       ) : (
-        <p className="mt-2.5 text-xs text-[#887D93]">
-          Click any highlighted phrase or finding card to cross-check exact character spans.
+        <p className="mt-2.5 text-xs text-[#8C8F9C]">
+          Click any highlighted phrase or requirement card below to cross-check it.
         </p>
       )}
     </section>

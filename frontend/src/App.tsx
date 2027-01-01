@@ -1,19 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { api, API_BASE_URL, ApiError } from './api/client'
+import { api, ApiError } from './api/client'
 import { ApproveSaveStep } from './components/ApproveSaveStep'
 import { Header, type WorkspaceTab } from './components/Header'
 import { PasteAnalyzeStep } from './components/PasteAnalyzeStep'
 import { QuestionsReplyStep } from './components/QuestionsReplyStep'
 import { ReviewStep } from './components/ReviewStep'
 import { SavedBriefsView } from './components/SavedBriefsView'
-import { StageStepper, type WorkflowStage } from './components/StageStepper'
+import type { WorkflowStage } from './components/StageStepper'
 import type {
   BriefRecord,
   ChecklistItem,
   Contradiction,
   Finding,
-  HealthResponse,
-  ProcessingInfo,
 } from './types/api'
 import {
   computeReadiness,
@@ -22,16 +20,12 @@ import {
 } from './utils/brief'
 
 export default function App() {
-  // Workspace navigation
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('workflow')
   const [stage, setStage] = useState<WorkflowStage>(1)
 
-  // Metadata from backend
-  const [health, setHealth] = useState<HealthResponse | null>(null)
   const [healthError, setHealthError] = useState(false)
   const [checklist, setChecklist] = useState<ChecklistItem[]>([])
 
-  // Stage 1: Raw message & analysis state
   const [message, setMessage] = useState('')
   const [analyzedMessage, setAnalyzedMessage] = useState('')
   const [projectType, setProjectType] = useState('website')
@@ -39,22 +33,18 @@ export default function App() {
   const [analyzeError, setAnalyzeError] = useState<string | null>(null)
   const [analyzeNetworkError, setAnalyzeNetworkError] = useState(false)
 
-  // Stage 2: Review state
   const [hasAnalysis, setHasAnalysis] = useState(false)
   const [findings, setFindings] = useState<Finding[]>([])
   const [exclusions, setExclusions] = useState<Finding[]>([])
   const [contradictions, setContradictions] = useState<Contradiction[]>([])
-  const [processingInfo, setProcessingInfo] = useState<ProcessingInfo | null>(null)
   const [lastMergedReply, setLastMergedReply] = useState<string | null>(null)
 
-  // Stage 3: Questions & Reply state
   const [questionOverrides, setQuestionOverrides] = useState<Record<string, string>>({})
   const [replyMessage, setReplyMessage] = useState('')
   const [isIncorporating, setIsIncorporating] = useState(false)
   const [incorporateError, setIncorporateError] = useState<string | null>(null)
   const [mergeNotice, setMergeNotice] = useState<string | null>(null)
 
-  // Stage 4: Approve & Save form state
   const [projectTitle, setProjectTitle] = useState('')
   const [clientName, setClientName] = useState('')
   const [approvedBy, setApprovedBy] = useState('')
@@ -62,7 +52,6 @@ export default function App() {
   const [isSaving, setIsSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
 
-  // Saved Briefs state
   const [savedBriefs, setSavedBriefs] = useState<BriefRecord[]>([])
   const [selectedBrief, setSelectedBrief] = useState<BriefRecord | null>(null)
   const [isLoadingBriefs, setIsLoadingBriefs] = useState(false)
@@ -75,11 +64,11 @@ export default function App() {
   const loadHealthAndChecklist = useCallback(async () => {
     setHealthError(false)
     try {
-      const [h, c] = await Promise.all([api.getHealth(), api.getChecklist('website')])
-      setHealth(h)
+      const [, c] = await Promise.all([api.getHealth(), api.getChecklist('website')])
       setChecklist(c)
+      setAnalyzeError(null)
+      setAnalyzeNetworkError(false)
     } catch {
-      setHealth(null)
       setHealthError(true)
     }
   }, [])
@@ -99,7 +88,7 @@ export default function App() {
       setSelectedBrief(match)
     } catch (err) {
       setBriefsError(
-        err instanceof Error ? err.message : 'Unable to load saved briefs from the API.',
+        err instanceof Error ? err.message : 'Unable to load saved briefs right now.',
       )
     } finally {
       setIsLoadingBriefs(false)
@@ -112,6 +101,7 @@ export default function App() {
   }, [loadHealthAndChecklist, loadBriefs])
 
   const goToStage = (next: WorkflowStage) => {
+    setActiveTab('workflow')
     setStage(next)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -134,14 +124,17 @@ export default function App() {
       setFindings(result.findings)
       setExclusions(result.exclusions)
       setContradictions(result.contradictions)
-      setProcessingInfo(result.processing_info)
       setQuestionOverrides({})
       setHasAnalysis(true)
       setHealthError(false)
       goToStage(2)
     } catch (err) {
       if (err instanceof ApiError) {
-        setAnalyzeError(err.message)
+        setAnalyzeError(
+          err.isNetworkError
+            ? 'Unable to connect to the analysis service. Please make sure it is running and try again.'
+            : err.message,
+        )
         setAnalyzeNetworkError(err.isNetworkError)
       } else {
         setAnalyzeError('Unexpected error while analyzing the message.')
@@ -210,7 +203,6 @@ export default function App() {
 
       setFindings(result.findings)
       setExclusions(result.exclusions)
-      setProcessingInfo(result.processing_info)
       setLastMergedReply(trimmed)
       setReplyMessage('')
 
@@ -237,13 +229,13 @@ export default function App() {
         parts.push(
           `${result.contradictions.length} contradiction${
             result.contradictions.length === 1 ? '' : 's'
-          } flagged — review Stage 2`,
+          } flagged — review Step 2`,
         )
       }
       setMergeNotice(
         parts.length > 0
           ? `Client reply merged: ${parts.join(', ')}.`
-          : 'Client reply merged. No additional items reached confirmed status—check Stage 2 to adjust manually.',
+          : 'Client reply merged. No additional items reached confirmed status—check Step 2 to adjust manually.',
       )
     } catch (err) {
       setIncorporateError(
@@ -283,9 +275,7 @@ export default function App() {
         parent_brief_id: parentBriefId,
       })
 
-      setSavedBanner(
-        `Saved "${created.project_title}" (v${created.version}) to SQLite.`,
-      )
+      setSavedBanner(`Saved "${created.project_title}" (v${created.version}).`)
       await loadBriefs(created.id)
       setSelectedBrief(created)
       setActiveTab('briefs')
@@ -356,7 +346,6 @@ export default function App() {
     setApprovedBy(brief.approved_by)
     setParentBriefId(brief.id)
     setHasAnalysis(true)
-    setActiveTab('workflow')
     goToStage(2)
   }
 
@@ -377,38 +366,32 @@ export default function App() {
     setSaveError(null)
     setAnalyzeError(null)
     setHasAnalysis(false)
-    setActiveTab('workflow')
     goToStage(1)
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8FB] text-[#1E1B24]">
+    <div className="flex min-h-screen flex-col bg-white fabric-grid-bg text-[#121318]">
       <Header
         activeTab={activeTab}
-        onSelectTab={(tab) => {
-          setActiveTab(tab)
-          if (tab === 'briefs') {
-            void loadBriefs(selectedBrief?.id)
-          }
+        currentStage={stage}
+        hasAnalysis={hasAnalysis}
+        openDecisionsCount={readiness.open_decisions_count}
+        contradictionsCount={contradictions.length}
+        savedCount={savedBriefs.length}
+        isOffline={healthError}
+        onSelectStage={goToStage}
+        onSelectSaved={() => {
+          setActiveTab('briefs')
+          void loadBriefs(selectedBrief?.id)
           window.scrollTo({ top: 0, behavior: 'smooth' })
         }}
-        savedCount={savedBriefs.length}
-        health={health}
-        healthError={healthError}
-        onRetryHealth={() => void loadHealthAndChecklist()}
+        onStartNewBrief={handleStartNewBrief}
+        onRetryConnection={() => void loadHealthAndChecklist()}
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         {activeTab === 'workflow' ? (
           <>
-            <StageStepper
-              currentStage={stage}
-              hasAnalysis={hasAnalysis}
-              openDecisionsCount={readiness.open_decisions_count}
-              contradictionsCount={contradictions.length}
-              onSelectStage={goToStage}
-            />
-
             {stage === 1 && (
               <PasteAnalyzeStep
                 message={message}
@@ -417,8 +400,7 @@ export default function App() {
                 isAnalyzing={isAnalyzing}
                 error={analyzeError}
                 isNetworkError={analyzeNetworkError}
-                processingInfo={processingInfo}
-                health={health}
+                onRetryConnection={() => void loadHealthAndChecklist()}
                 checklist={checklist}
               />
             )}
@@ -431,7 +413,6 @@ export default function App() {
                 exclusions={exclusions}
                 contradictions={contradictions}
                 readiness={readiness}
-                processingInfo={processingInfo}
                 onUpdateFinding={handleUpdateFinding}
                 onAddExclusion={handleAddExclusion}
                 onRemoveExclusion={handleRemoveExclusion}
@@ -498,13 +479,13 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#E9E2EE] bg-white/60">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-[#887D93] sm:px-6">
+      <footer className="border-t border-[#EAEAF0] bg-white/90">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-[#8C8F9C] sm:px-6">
           <span>
-            <strong className="font-semibold text-[#2D1E2F]">BriefReady</strong> — Raw client
-            messages are never stored.
+            <strong className="font-semibold text-[#121318]">BriefReady</strong> — Agree before
+            you build.
           </span>
-          <span className="font-mono text-[11px]">API: {API_BASE_URL}</span>
+          <span>Raw client messages are processed in memory and never stored.</span>
         </div>
       </footer>
     </div>

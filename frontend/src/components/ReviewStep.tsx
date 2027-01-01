@@ -13,7 +13,6 @@ import type {
   Contradiction,
   Finding,
   FindingStatus,
-  ProcessingInfo,
   ReadinessSummary,
 } from '../types/api'
 import { QuoteHighlighter } from './QuoteHighlighter'
@@ -26,7 +25,6 @@ interface ReviewStepProps {
   exclusions: Finding[]
   contradictions: Contradiction[]
   readiness: ReadinessSummary
-  processingInfo: ProcessingInfo | null
   onUpdateFinding: (
     category: string,
     patch: Partial<Pick<Finding, 'status' | 'value' | 'needs_review'>>,
@@ -46,7 +44,6 @@ export function ReviewStep({
   exclusions,
   contradictions,
   readiness,
-  processingInfo,
   onUpdateFinding,
   onAddExclusion,
   onRemoveExclusion,
@@ -68,89 +65,77 @@ export function ReviewStep({
 
   return (
     <div className="space-y-6">
-      {/* Page Heading */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="mb-1 font-mono text-xs font-medium tracking-wider text-[#6B4C7A] uppercase">
-            Review &amp; Quote Verification · Stage 2 of 4
-          </p>
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[#2D1E2F] sm:text-3xl">
-            Check findings against the original message
-          </h2>
-        </div>
-
-        {processingInfo && (
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#E9E2EE] bg-white px-3 py-1 font-mono text-[11px] text-[#5F5669]">
-            <span>{processingInfo.backend}</span>
-            <span className="text-[#D8CDE0]">·</span>
-            <span className="text-[#215737]">raw stored: false</span>
-          </div>
-        )}
+      {/* Heading */}
+      <div>
+        <p className="mb-1 text-xs font-medium tracking-[0.12em] text-[#F2542D] uppercase">
+          Review &amp; Verify · Step 2 of 4
+        </p>
+        <h2 className="font-display text-2xl font-bold tracking-tight text-[#121318] sm:text-3xl">
+          Check findings against the client&apos;s words
+        </h2>
       </div>
 
-      {/* Readiness View Bar */}
-      <section className="rounded-2xl border border-[#E9E2EE] bg-white p-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="grid grid-cols-2 gap-4 sm:flex sm:items-center sm:gap-7">
-            <div>
-              <p className="text-[11px] font-medium tracking-wide text-[#887D93] uppercase">
-                Confirmed
-              </p>
-              <p className="font-display text-2xl font-bold text-[#215737]">
-                {readiness.confirmed_count}
-              </p>
-            </div>
-            <div>
-              <p className="text-[11px] font-medium tracking-wide text-[#887D93] uppercase">
-                Unclear
-              </p>
-              <p className="font-display text-2xl font-bold text-[#85530E]">
-                {readiness.unclear_count}
-              </p>
-            </div>
-            <div>
-              <p className="text-[11px] font-medium tracking-wide text-[#887D93] uppercase">
-                Missing
-              </p>
-              <p className="font-display text-2xl font-bold text-[#962B2B]">
-                {readiness.missing_count}
-              </p>
-            </div>
-            <div className="sm:border-l sm:border-[#EAE3EE] sm:pl-6">
-              <p className="text-[11px] font-medium tracking-wide text-[#887D93] uppercase">
-                Open Decisions
-              </p>
-              <p className="font-display text-2xl font-bold text-[#2D1E2F]">
-                {readiness.open_decisions_count}
-              </p>
-            </div>
+      {/* Readiness Summary Strip */}
+      <section className="border border-[#EAEAF0] bg-white">
+        <div className="grid grid-cols-2 sm:grid-cols-5">
+          <div className="border-r border-b border-[#EAEAF0] px-5 py-4 sm:border-b-0">
+            <p className="text-[11px] font-medium tracking-wider text-[#8C8F9C] uppercase">
+              Confirmed
+            </p>
+            <p className="mt-1 font-display text-2xl font-bold text-[#166534]">
+              {readiness.confirmed_count}
+            </p>
           </div>
-
-          <div
-            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold ${
-              readiness.ready_for_approval
-                ? 'border-[#C1DECB] bg-[#EAF4EE] text-[#215737]'
-                : 'border-[#EED29A] bg-[#FCF3E1] text-[#85530E]'
-            }`}
-          >
-            {readiness.ready_for_approval ? (
-              <>
-                <CheckCircle2 className="h-4 w-4" />
-                Ready for Approval
-              </>
-            ) : (
-              <>
-                <AlertTriangle className="h-4 w-4" />
-                {readiness.open_decisions_count} Decision
-                {readiness.open_decisions_count === 1 ? '' : 's'} Open
-              </>
-            )}
+          <div className="border-b border-[#EAEAF0] px-5 py-4 sm:border-r sm:border-b-0">
+            <p className="text-[11px] font-medium tracking-wider text-[#8C8F9C] uppercase">
+              Unclear
+            </p>
+            <p className="mt-1 font-display text-2xl font-bold text-[#9A3412]">
+              {readiness.unclear_count}
+            </p>
+          </div>
+          <div className="border-r border-[#EAEAF0] px-5 py-4">
+            <p className="text-[11px] font-medium tracking-wider text-[#8C8F9C] uppercase">
+              Missing
+            </p>
+            <p className="mt-1 font-display text-2xl font-bold text-[#991B1B]">
+              {readiness.missing_count}
+            </p>
+          </div>
+          <div className="px-5 py-4 sm:border-r sm:border-[#EAEAF0]">
+            <p className="text-[11px] font-medium tracking-wider text-[#8C8F9C] uppercase">
+              Open Decisions
+            </p>
+            <p className="mt-1 font-display text-2xl font-bold text-[#121318]">
+              {readiness.open_decisions_count}
+            </p>
+          </div>
+          <div className="col-span-2 flex items-center justify-between border-t border-[#EAEAF0] px-5 py-4 sm:col-span-1 sm:justify-center sm:border-t-0">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-semibold ${
+                readiness.ready_for_approval
+                  ? 'border-[#BBF7D0] bg-[#EEF9F2] text-[#166534]'
+                  : 'border-[#FED7AA] bg-[#FFF7ED] text-[#9A3412]'
+              }`}
+            >
+              {readiness.ready_for_approval ? (
+                <>
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Ready
+                </>
+              ) : (
+                <>
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  {readiness.open_decisions_count} Open
+                </>
+              )}
+            </span>
           </div>
         </div>
 
-        <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[#F1ECF4]">
+        <div className="h-1 w-full bg-[#F2F2F7]">
           <div
-            className="h-full rounded-full bg-[#2E7D4F] transition-all duration-300"
+            className="h-full bg-[#16A34A] transition-all duration-300"
             style={{ width: `${confirmedPct}%` }}
           />
         </div>
@@ -160,38 +145,36 @@ export function ReviewStep({
       {contradictions.length > 0 && (
         <section
           role="alert"
-          className="rounded-2xl border border-[#ECB8BC] bg-[#FBEAEA] p-5"
+          className="border border-[#FECACA] bg-[#FEF2F2] p-5"
         >
           <div className="flex items-start gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#8E2028] border border-[#ECB8BC]">
-              <AlertTriangle className="h-4 w-4" />
-            </div>
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#991B1B]" />
             <div className="min-w-0 flex-1 space-y-3">
               <div>
-                <h3 className="font-display text-sm font-bold text-[#7A1B22]">
+                <h3 className="font-display text-sm font-bold text-[#7F1D1D]">
                   {contradictions.length} Contradiction
                   {contradictions.length === 1 ? '' : 's'} Detected
                 </h3>
-                <p className="text-xs text-[#8E2028]">
+                <p className="text-xs text-[#991B1B]">
                   Resolve conflicting statements before approving the brief.
                 </p>
               </div>
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {contradictions.map((c, idx) => (
                   <div
                     key={`${c.topic}-${idx}`}
-                    className="rounded-xl border border-[#EBC4C7] bg-white px-4 py-3"
+                    className="border border-[#FECACA] bg-white px-4 py-3"
                   >
-                    <p className="font-display text-xs font-bold tracking-wide text-[#8E2028] uppercase">
+                    <p className="text-xs font-semibold tracking-wider text-[#991B1B] uppercase">
                       {c.topic}
                     </p>
-                    <p className="mt-1 text-sm text-[#2D1E2F]">{c.message}</p>
+                    <p className="mt-1 text-sm text-[#121318]">{c.message}</p>
                     {c.quotes.length > 0 && (
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         {c.quotes.map((q, qIdx) => (
                           <span
                             key={`${q}-${qIdx}`}
-                            className="inline-flex items-center rounded-md border border-[#ECB8BC] bg-[#FDF3F3] px-2 py-0.5 font-mono text-xs text-[#7A1B22]"
+                            className="border border-[#FECACA] bg-[#FEF2F2] px-2 py-0.5 text-xs text-[#7F1D1D]"
                           >
                             &ldquo;{q}&rdquo;
                           </span>
@@ -216,21 +199,20 @@ export function ReviewStep({
       />
 
       {lastMergedReply && (
-        <div className="rounded-xl border border-[#D8CDE0] bg-[#F5F1FA] px-4 py-3 text-xs text-[#563A63]">
-          <strong className="font-semibold text-[#2D1E2F]">Client reply incorporated:</strong>{' '}
-          <span className="font-mono">&ldquo;{lastMergedReply}&rdquo;</span> — spans shown above
-          reflect the initial message; verify any newly updated items below.
+        <div className="border border-[#D4D0F5] bg-[#F5F3FF] px-4 py-3 text-xs text-[#121318]">
+          <strong className="font-semibold">Client reply merged:</strong>{' '}
+          <span>&ldquo;{lastMergedReply}&rdquo;</span>
         </div>
       )}
 
-      {/* Editable Findings Cards */}
+      {/* Editable Findings Grid */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-display text-base font-semibold text-[#2D1E2F]">
-            Checklist Findings ({findings.length})
+          <h3 className="font-display text-base font-semibold text-[#121318]">
+            Checklist Requirements ({findings.length})
           </h3>
-          <span className="text-xs text-[#887D93]">
-            Override any status or edit the agreed summary directly
+          <span className="text-xs text-[#8C8F9C]">
+            Adjust any status or edit the agreed summary directly
           </span>
         </div>
 
@@ -239,36 +221,29 @@ export function ReviewStep({
             const isActive = activeCategory === finding.category
             const borderAccent =
               finding.status === 'confirmed'
-                ? 'border-l-[#2E7D4F]'
+                ? 'border-l-[#16A34A]'
                 : finding.status === 'unclear'
-                  ? 'border-l-[#C48216]'
-                  : 'border-l-[#B83B35]'
+                  ? 'border-l-[#F2542D]'
+                  : 'border-l-[#DC2626]'
 
             return (
               <article
                 key={finding.category}
                 onClick={() => setActiveCategory(finding.category)}
-                className={`rounded-2xl border border-l-4 bg-white p-4 transition-all ${borderAccent} ${
+                className={`border border-l-4 bg-white p-4 transition-colors ${borderAccent} ${
                   isActive
-                    ? 'border-[#6B4C7A] ring-1 ring-[#6B4C7A]/20'
-                    : 'border-[#E9E2EE] hover:border-[#D4C6DF]'
+                    ? 'border-[#121318]'
+                    : 'border-[#EAEAF0] hover:border-[#C5C7D4]'
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h4 className="font-display text-sm font-bold text-[#2D1E2F]">
-                        {finding.label}
-                      </h4>
-                      <span className="font-mono text-[10px] text-[#887D93]">
-                        {finding.category}
-                      </span>
-                    </div>
-                  </div>
+                  <h4 className="font-display text-sm font-bold text-[#121318]">
+                    {finding.label}
+                  </h4>
                   <StatusBadge status={finding.status} size="sm" />
                 </div>
 
-                {/* Status Override Pills */}
+                {/* Status Override Controls */}
                 <div
                   className="mt-3 flex flex-wrap items-center gap-1.5"
                   onClick={(e) => e.stopPropagation()}
@@ -285,10 +260,10 @@ export function ReviewStep({
                             needs_review: opt === 'confirmed' ? false : finding.needs_review,
                           })
                         }
-                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                        className={`rounded-sm border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
                           selected
                             ? STATUS_CONFIG[opt].activePill
-                            : 'border-[#E5DDE9] bg-[#FAF8FB] text-[#5F5669] hover:border-[#C9B8D4] hover:text-[#2D1E2F]'
+                            : 'border-[#EAEAF0] bg-[#FAFAFC] text-[#5C5E6B] hover:border-[#121318] hover:text-[#121318]'
                         }`}
                       >
                         {STATUS_CONFIG[opt].label}
@@ -302,7 +277,7 @@ export function ReviewStep({
                       onClick={() =>
                         onUpdateFinding(finding.category, { needs_review: false })
                       }
-                      className="ml-auto inline-flex items-center gap-1 rounded-full border border-[#ECB8BC] bg-[#FBEAEA] px-2.5 py-0.5 text-[11px] font-medium text-[#8E2028] hover:bg-[#F5D6D8]"
+                      className="ml-auto inline-flex items-center gap-1 rounded-sm border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-0.5 text-[11px] font-medium text-[#991B1B] hover:bg-[#FEE2E2]"
                     >
                       <RotateCcw className="h-3 w-3" />
                       Mark reviewed
@@ -314,9 +289,9 @@ export function ReviewStep({
                 <div className="mt-3" onClick={(e) => e.stopPropagation()}>
                   <label
                     htmlFor={`finding-val-${finding.category}`}
-                    className="mb-1 block text-[11px] font-medium text-[#887D93]"
+                    className="mb-1 block text-[11px] font-medium text-[#8C8F9C]"
                   >
-                    Agreed summary / detail
+                    Agreed detail
                   </label>
                   <input
                     id={`finding-val-${finding.category}`}
@@ -327,28 +302,21 @@ export function ReviewStep({
                     }
                     placeholder={
                       finding.status === 'missing'
-                        ? 'Not mentioned yet — ask client or enter agreed detail'
+                        ? 'Not mentioned yet — ask client or enter detail'
                         : 'Enter concise scope detail'
                     }
-                    className="w-full rounded-lg border border-[#E2DAE8] bg-[#FAF8FB] px-3 py-2 text-sm text-[#1E1B24] placeholder:text-[#A398AD] focus:border-[#6B4C7A] focus:bg-white focus:outline-none"
+                    className="w-full border border-[#D4D4DF] bg-[#FAFAFC] px-3 py-2 text-sm text-[#121318] placeholder:text-[#8C8F9C] focus:border-[#F2542D] focus:bg-white focus:outline-none"
                   />
                 </div>
 
                 {/* Quote Verification Footer */}
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F2ECF5] pt-2.5">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F0F0F5] pt-2.5">
                   {finding.quote ? (
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-mono text-[11px] text-[#5F5669]">
-                        &ldquo;{finding.quote}&rdquo;
-                        {finding.quote_span && (
-                          <span className="ml-1.5 text-[#887D93]">
-                            [{finding.quote_span.start}:{finding.quote_span.end}]
-                          </span>
-                        )}
-                      </p>
-                    </div>
+                    <p className="min-w-0 flex-1 truncate text-xs text-[#5C5E6B]">
+                      &ldquo;{finding.quote}&rdquo;
+                    </p>
                   ) : (
-                    <span className="text-[11px] text-[#9A8FA6]">No quote extracted</span>
+                    <span className="text-[11px] text-[#8C8F9C]">No quote found</span>
                   )}
 
                   <QuoteCheckBadge
@@ -364,26 +332,22 @@ export function ReviewStep({
       </section>
 
       {/* Exclusions Card */}
-      <section className="rounded-2xl border border-[#E9E2EE] bg-white p-5">
+      <section className="border border-[#EAEAF0] bg-white p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Ban className="h-4 w-4 text-[#6B4C7A]" />
-            <h3 className="font-display text-base font-semibold text-[#2D1E2F]">
-              Out of Scope / Exclusions
+            <Ban className="h-4 w-4 text-[#F2542D]" />
+            <h3 className="font-display text-base font-semibold text-[#121318]">
+              Out of Scope / Exclusions ({exclusions.length})
             </h3>
-            <span className="rounded-full bg-[#F2EFF5] px-2 py-0.5 font-mono text-[11px] font-medium text-[#563A63]">
-              {exclusions.length}
-            </span>
           </div>
-          <span className="text-xs text-[#887D93]">
+          <span className="text-xs text-[#8C8F9C]">
             Explicitly documented so scope stays bounded
           </span>
         </div>
 
         {exclusions.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-[#DFD6E6] bg-[#FAF8FB] px-4 py-3 text-xs text-[#887D93]">
-            No exclusions detected in the message. Add any items that are explicitly out of scope
-            below.
+          <p className="border border-dashed border-[#D4D4DF] bg-[#FAFAFC] px-4 py-3 text-xs text-[#8C8F9C]">
+            No exclusions detected. Add anything explicitly out of scope below.
           </p>
         ) : (
           <ul className="space-y-2">
@@ -394,21 +358,21 @@ export function ReviewStep({
                 <li
                   key={`${exc.category}-${exc.value}-${idx}`}
                   onClick={() => setActiveCategory(targetId)}
-                  className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-colors cursor-pointer ${
+                  className={`flex cursor-pointer flex-wrap items-center justify-between gap-3 border px-3.5 py-2.5 transition-colors ${
                     isSelected
-                      ? 'border-[#6B4C7A] bg-[#F5F1FA]'
-                      : 'border-[#EAE3EE] bg-[#FAF8FB] hover:border-[#D4C6DF]'
+                      ? 'border-[#121318] bg-[#F5F3FF]'
+                      : 'border-[#EAEAF0] bg-[#FAFAFC] hover:border-[#C5C7D4]'
                   }`}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-medium text-[#2D1E2F]">{exc.value}</span>
-                      <span className="rounded bg-[#EDE7F6] px-1.5 py-0.5 font-mono text-[10px] text-[#563A63]">
+                      <span className="text-sm font-medium text-[#121318]">{exc.value}</span>
+                      <span className="rounded-sm bg-[#ECE9FF] px-1.5 py-0.5 text-[10px] font-medium text-[#121318]">
                         {exc.label}
                       </span>
                     </div>
                     {exc.quote && (
-                      <p className="mt-0.5 font-mono text-[11px] text-[#6E637A]">
+                      <p className="mt-0.5 text-xs text-[#5C5E6B]">
                         &ldquo;{exc.quote}&rdquo;
                       </p>
                     )}
@@ -426,7 +390,7 @@ export function ReviewStep({
                     <button
                       type="button"
                       onClick={() => onRemoveExclusion(idx)}
-                      className="rounded-lg p-1.5 text-[#887D93] transition-colors hover:bg-[#FCECEB] hover:text-[#962B2B]"
+                      className="p-1.5 text-[#8C8F9C] transition-colors hover:bg-[#FEF2F2] hover:text-[#991B1B]"
                       aria-label={`Remove exclusion ${exc.value}`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -438,7 +402,6 @@ export function ReviewStep({
           </ul>
         )}
 
-        {/* Quick Add Exclusion */}
         <div className="mt-3 flex gap-2">
           <input
             type="text"
@@ -451,13 +414,13 @@ export function ReviewStep({
               }
             }}
             placeholder="Add exclusion (e.g., No online payments or checkout)"
-            className="flex-1 rounded-lg border border-[#E2DAE8] bg-[#FAF8FB] px-3 py-2 text-sm text-[#1E1B24] placeholder:text-[#A398AD] focus:border-[#6B4C7A] focus:bg-white focus:outline-none"
+            className="flex-1 border border-[#D4D4DF] bg-[#FAFAFC] px-3 py-2 text-sm text-[#121318] placeholder:text-[#8C8F9C] focus:border-[#F2542D] focus:bg-white focus:outline-none"
           />
           <button
             type="button"
             onClick={handleAddExclusion}
             disabled={!newExclusionText.trim()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8CDE0] bg-white px-3.5 py-2 text-xs font-semibold text-[#2D1E2F] transition-colors hover:bg-[#F5F1FA] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-sm border border-[#D4D4DF] bg-white px-3.5 py-2 text-xs font-semibold text-[#121318] transition-colors hover:border-[#121318] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus className="h-3.5 w-3.5" />
             Add
@@ -466,11 +429,11 @@ export function ReviewStep({
       </section>
 
       {/* Bottom Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E9E2EE] pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EAEAF0] pt-4">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#D8CDE0] bg-white px-4 py-2.5 text-sm font-medium text-[#2D1E2F] hover:bg-[#F5F1FA]"
+          className="inline-flex items-center gap-1.5 rounded-sm border border-[#D4D4DF] bg-white px-4 py-2.5 text-sm font-medium text-[#121318] hover:border-[#121318]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Paste
@@ -481,7 +444,7 @@ export function ReviewStep({
             <button
               type="button"
               onClick={() => onNext(4)}
-              className="rounded-xl border border-[#D8CDE0] bg-white px-4 py-2.5 text-sm font-medium text-[#5F5669] hover:text-[#2D1E2F]"
+              className="rounded-sm border border-[#D4D4DF] bg-white px-4 py-2.5 text-sm font-medium text-[#5C5E6B] hover:border-[#121318] hover:text-[#121318]"
             >
               Skip to Approve
             </button>
@@ -489,7 +452,7 @@ export function ReviewStep({
           <button
             type="button"
             onClick={() => onNext(readiness.ready_for_approval ? 4 : 3)}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#2D1E2F] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#432D47]"
+            className="inline-flex items-center gap-2 rounded-sm bg-[#121318] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#F2542D]"
           >
             {readiness.ready_for_approval
               ? 'Continue to Approve Brief'
