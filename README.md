@@ -6,7 +6,6 @@ BriefReady turns vague client messages into verified, agreed, and versioned proj
 
 - **Live App (Vercel):** <https://brief-ready-one-zeta.vercel.app>
 - **Live API (Render):** <https://brief-ready-3qjy.onrender.com>
-- **Fine-Tuned LoRA Adapter (Hugging Face):** <https://huggingface.co/viskous/briefready-lora>
 
 ---
 
