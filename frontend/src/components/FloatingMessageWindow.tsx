@@ -61,9 +61,16 @@ export function FloatingMessageWindow({
     'idle',
   )
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 })
-  const dragStartRef = useRef<{ mouseX: number; mouseY: number; startX: number; startY: number } | null>(
-    null,
-  )
+  const dragStartRef = useRef<{
+    mouseX: number
+    mouseY: number
+    startX: number
+    startY: number
+    minDx: number
+    maxDx: number
+    minDy: number
+    maxDy: number
+  } | null>(null)
 
   const showWindow = isOpen && !isMinimized
 
@@ -91,15 +98,16 @@ export function FloatingMessageWindow({
     setAnimState('entering')
   }, [showWindow, originRect])
 
-  // Titlebar drag handlers (compact mode)
+  // Titlebar drag handlers (compact mode, clamped inside viewport)
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
-      if (!dragStartRef.current) return
-      const dx = e.clientX - dragStartRef.current.mouseX
-      const dy = e.clientY - dragStartRef.current.mouseY
+      const start = dragStartRef.current
+      if (!start) return
+      const dx = Math.min(start.maxDx, Math.max(start.minDx, e.clientX - start.mouseX))
+      const dy = Math.min(start.maxDy, Math.max(start.minDy, e.clientY - start.mouseY))
       setDragOffset({
-        x: dragStartRef.current.startX + dx,
-        y: dragStartRef.current.startY + dy,
+        x: start.startX + dx,
+        y: start.startY + dy,
       })
     }
     const onUp = () => {
@@ -111,6 +119,24 @@ export function FloatingMessageWindow({
       window.removeEventListener('mousemove', onMove)
       window.removeEventListener('mouseup', onUp)
     }
+  }, [])
+
+  // Keep window inside viewport after browser resize or zoom changes
+  useEffect(() => {
+    const ensureVisible = () => {
+      if (!windowRef.current) return
+      const r = windowRef.current.getBoundingClientRect()
+      if (
+        r.top < 8 ||
+        r.left < 8 ||
+        r.right > window.innerWidth - 8 ||
+        r.bottom > window.innerHeight - 8
+      ) {
+        setDragOffset({ x: 0, y: 0 })
+      }
+    }
+    window.addEventListener('resize', ensureVisible)
+    return () => window.removeEventListener('resize', ensureVisible)
   }, [])
 
   const triggerMinimize = () => {
@@ -168,7 +194,7 @@ export function FloatingMessageWindow({
                 },
           )
         }}
-        className="fixed right-5 bottom-5 z-40 inline-flex items-center gap-2.5 border-2 border-[#F2F1EE] bg-[#070709] px-4 py-2.5 font-pixel text-xs tracking-wide text-[#F2F1EE] shadow-[4px_4px_0px_#070709] transition-transform hover:-translate-y-0.5"
+        className="fixed right-5 bottom-5 z-50 inline-flex items-center gap-2.5 border-2 border-[#F2F1EE] bg-[#070709] px-4 py-2.5 font-pixel text-xs tracking-wide text-[#F2F1EE] shadow-[4px_4px_0px_#070709] transition-transform hover:-translate-y-0.5"
       >
         <span
           className={`h-2 w-2 animate-textmode-blink ${
@@ -198,14 +224,16 @@ export function FloatingMessageWindow({
 
   const positionStyle = isMaximized
     ? {
-        left: 'max(16px, calc(50% - min(440px, 46vw)))',
-        top: 'max(72px, calc(50% - min(310px, 38vh)))',
-        width: 'min(880px, 92vw)',
+        left: 'max(12px, calc(50% - min(440px, calc(50vw - 12px))))',
+        top: 'max(12px, calc(50% - min(290px, calc(50dvh - 12px))))',
+        width: 'min(880px, calc(100vw - 24px))',
+        maxHeight: 'calc(100dvh - 24px)',
       }
     : {
         right: `${20 - dragOffset.x}px`,
         bottom: `${20 - dragOffset.y}px`,
         width: 'min(480px, calc(100vw - 24px))',
+        maxHeight: 'calc(100dvh - 24px)',
       }
 
   const dotColorClass = isAnalyzing ? 'bg-[#DC2626]' : 'bg-[#16A34A]'
@@ -214,6 +242,12 @@ export function FloatingMessageWindow({
     <div
       ref={windowRef}
       style={positionStyle}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation()
+          triggerMinimize()
+        }
+      }}
       onAnimationEnd={() => {
         if (animState === 'minimizing') {
           setAnimState('idle')
@@ -228,23 +262,28 @@ export function FloatingMessageWindow({
       }}
       role="dialog"
       aria-label="Client message input window"
-      className={`fixed z-40 border-2 border-[#F2F1EE] bg-[#070709] p-[3px] shadow-[6px_6px_0px_#070709] ${animClass}`}
+      className={`fixed z-50 flex flex-col border-2 border-[#F2F1EE] bg-[#070709] p-[3px] shadow-[6px_6px_0px_#070709] ${animClass}`}
     >
       {/* Inner Framed Pixel Window */}
-      <div className="flex flex-col border border-[#F2F1EE] bg-[#070709]">
+      <div className="flex min-h-0 flex-1 flex-col border border-[#F2F1EE] bg-[#070709]">
         {/* Retro Title Bar */}
         <div
           onMouseDown={(e) => {
-            if (isMaximized) return
+            if (isMaximized || !windowRef.current) return
             if ((e.target as HTMLElement).closest('button')) return
+            const r = windowRef.current.getBoundingClientRect()
             dragStartRef.current = {
               mouseX: e.clientX,
               mouseY: e.clientY,
               startX: dragOffset.x,
               startY: dragOffset.y,
+              minDx: 12 - r.left,
+              maxDx: window.innerWidth - 12 - r.right,
+              minDy: 12 - r.top,
+              maxDy: window.innerHeight - 12 - r.bottom,
             }
           }}
-          className={`flex items-center justify-between border-b-2 border-[#F2F1EE] bg-[#0D0D10] px-2.5 py-1.5 select-none ${
+          className={`flex shrink-0 items-center justify-between border-b-2 border-[#F2F1EE] bg-[#0D0D10] px-2.5 py-1.5 select-none ${
             isMaximized ? '' : 'cursor-grab active:cursor-grabbing'
           }`}
         >
@@ -298,7 +337,7 @@ export function FloatingMessageWindow({
         </div>
 
         {/* Inner Viewport */}
-        <div className="p-3 sm:p-4">
+        <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="font-pixel text-[10px] text-[#71717A] uppercase">
@@ -335,7 +374,7 @@ export function FloatingMessageWindow({
             <textarea
               id="floating-client-message"
               autoFocus
-              rows={isMaximized ? 12 : 6}
+              rows={isMaximized ? 10 : 5}
               value={message}
               maxLength={10000}
               onChange={(e) => onMessageChange(e.target.value)}
@@ -346,7 +385,7 @@ export function FloatingMessageWindow({
                 }
               }}
               placeholder="Paste an email, Slack note, or WhatsApp message here..."
-              className="block w-full resize-y bg-transparent px-3 py-2.5 font-mono text-xs leading-relaxed text-[#F2F1EE] placeholder:text-[#52525B] focus:outline-none sm:text-[13px]"
+              className="block max-h-[45dvh] w-full resize-y bg-transparent px-3 py-2.5 font-mono text-xs leading-relaxed text-[#F2F1EE] placeholder:text-[#52525B] focus:outline-none sm:text-[13px]"
             />
           </div>
 
@@ -399,7 +438,7 @@ export function FloatingMessageWindow({
         </div>
 
         {/* Retro Bottom Frame Bar with 3 Pixel Ticks */}
-        <div className="flex items-center justify-between border-t border-[#F2F1EE]/40 bg-[#0D0D10] px-2.5 py-1">
+        <div className="flex shrink-0 items-center justify-between border-t border-[#F2F1EE]/40 bg-[#0D0D10] px-2.5 py-1">
           <div className="flex items-center gap-1" aria-hidden="true">
             <span className="h-1 w-1 bg-[#F2F1EE]/80" />
             <span className="h-1 w-1 bg-[#F2F1EE]/80" />
