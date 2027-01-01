@@ -91,4 +91,4 @@ To run the fine-tuned adapter in the backend, follow the GPU workflow and `.env`
 
 ## License
 
-License not yet specified in this repository.
+This project is licensed under the [MIT License](LICENSE).
